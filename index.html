@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1433">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SpecialCards">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SpecialCards (Made by Fletz)</title>
+<style>
+@font-face{font-family:"Nunito";src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--bg:#1c1433;--bg2:#2a1f4a;--paper:#f6efe0;--ink:#2b2140;--mute:#a79fc4;--accent:#ffcf5c;
+--r1:#8d86a8;--r2:#4fa3e0;--r3:#a86ee8;--r4:#f2a431;
+font-family:"Nunito",ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--paper);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);overscroll-behavior:none;font-weight:600}
+header{text-align:center;padding:12px 16px 4px}
+.logo{font-size:24px;font-weight:900;letter-spacing:-.3px}
+.by{font-size:12px;color:var(--mute);font-weight:700}
+main{flex:1;overflow-y:auto;padding:12px 16px 20px}
+nav{display:flex;background:var(--bg2);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:16px;background:none;border:0;color:var(--mute);font:inherit;font-size:16px;font-weight:800;transition:color .2s}
+nav button.on{color:var(--accent);box-shadow:inset 0 3px var(--accent)}
+.view{display:none}.view.on{display:block;animation:fade .3s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px;min-height:68vh;justify-content:center}
+.status{display:flex;gap:10px;width:100%;max-width:360px}
+.status>div{flex:1;background:var(--bg2);border-radius:18px;padding:10px;text-align:center}
+.status b{display:block;font-size:26px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.status small{color:var(--mute);font-size:12px;font-weight:700}
+.pack{position:relative;overflow:hidden;width:190px;height:270px;border-radius:24px;border:0;color:var(--ink);font:inherit;
+background:linear-gradient(155deg,#ffd86b,#f0933a 60%,#d9702a);box-shadow:0 16px 34px #0009;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:float 3.2s ease-in-out infinite;transition:box-shadow .9s}
+.pack::before,.pack::after{content:"";position:absolute;left:0;right:0;height:16px;background:repeating-linear-gradient(90deg,#0003 0 4px,transparent 4px 8px)}
+.pack::before{top:0}.pack::after{bottom:0}
+.shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff9 50%,transparent 65%);transform:translateX(-120%);animation:sheen 3.6s ease-in-out infinite}
+.emb{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe2a0 45%,#e8892f);box-shadow:0 4px 12px #0004}
+.pk-t{font-size:26px;font-weight:900;line-height:1}
+.pk-s{font-size:12px;font-weight:800;opacity:.7}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes sheen{60%,100%{transform:translateX(120%)}}
+.pack.charge{animation:charge .9s ease-in forwards;box-shadow:0 0 70px 25px #ffd86bcc}
+@keyframes charge{15%{transform:rotate(-4deg) scale(1.02)}30%{transform:rotate(4deg) scale(1.05)}45%{transform:rotate(-6deg) scale(1.08)}60%{transform:rotate(6deg) scale(1.1)}80%{transform:rotate(-8deg) scale(1.14)}100%{transform:scale(1.18)}}
+.pack.tear{animation:tear .25s ease-in forwards}
+@keyframes tear{from{transform:scale(1.18)}to{transform:scale(1.9);opacity:0}}
+.pack.empty{filter:grayscale(.85) brightness(.55);animation:none}
+#flash{position:fixed;inset:0;background:radial-gradient(circle,#fff 0%,#ffe7a3 35%,transparent 70%);opacity:0;pointer-events:none;z-index:15}
+#flash.go{animation:fl .6s ease-out}
+@keyframes fl{20%{opacity:.95}100%{opacity:0}}
+.hint{color:var(--mute);font-size:15px;text-align:center;min-height:20px}
+.row3{display:flex;gap:10px;width:100%;max-width:520px;justify-content:center}
+.row3 .slot{flex:1;max-width:160px;animation:deal .7s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes deal{from{opacity:0;transform:translateY(90px) scale(.5) rotate(var(--rot))}to{opacity:1;transform:none}}
+.btn{background:var(--accent);color:var(--ink);border:0;border-radius:16px;padding:14px 28px;font:inherit;font-size:17px;font-weight:900;transition:transform .15s}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:none;color:var(--mute);border:1px solid var(--mute);font-size:14px;padding:9px 16px;font-weight:700}
+.slot{perspective:800px;aspect-ratio:2/3.1;cursor:pointer}
+.flip{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d}
+.slot.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px}
+.back{background:repeating-linear-gradient(45deg,#3a2c69 0 8px,#2f2358 8px 16px);border:3px solid var(--accent)}
+.front{transform:rotateY(180deg)}
+.slot.open.r2 .front,.slot.open.r3 .front,.slot.open.r4 .front{animation:glow 1.2s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 0 var(--c)}40%{box-shadow:0 0 44px 14px var(--c)}100%{box-shadow:0 0 12px 0 var(--c)}}
+.pt{position:fixed;width:9px;height:9px;margin:-4px;border-radius:50%;pointer-events:none;z-index:20;animation:pf .9s ease-out forwards}
+@keyframes pf{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.card{width:100%;height:100%;background:var(--paper);color:var(--ink);border-radius:16px;border:3px solid var(--c);display:flex;flex-direction:column;padding:6px;gap:5px;position:relative;overflow:hidden}
+.card .pic{flex:1;border-radius:11px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#ddd}
+.card .pic img{width:100%;height:100%;object-fit:cover}
+.card .ph{font-size:clamp(28px,9vw,44px);font-weight:900;color:#fff}
+.card .nm{font-weight:900;font-size:clamp(12px,3.6vw,16px);text-align:center;line-height:1.1}
+.card .ch{font-size:clamp(10px,3vw,12px);text-align:center;color:var(--c);font-weight:800;filter:brightness(.75)}
+.card.r3::after,.card.r4::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#fff8 50%,transparent 65%);transform:translateX(-120%);animation:sheen 3.6s ease-in-out infinite}
+.new{position:absolute;top:8px;left:-2px;background:var(--accent);color:var(--ink);font-size:11px;font-weight:900;padding:2px 9px;border-radius:0 8px 8px 0;z-index:2}
+.cnt{position:absolute;top:8px;right:8px;background:var(--ink);color:var(--paper);font-size:12px;font-weight:800;padding:1px 8px;border-radius:10px;z-index:2}
+.r1{--c:var(--r1)}.r2{--c:var(--r2)}.r3{--c:var(--r3)}.r4{--c:var(--r4)}
+.r4.card{box-shadow:0 0 18px #f2a43199}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
+.grid .item{aspect-ratio:2/3.1}
+.locked .card{filter:grayscale(1) brightness(.35);border-color:#555}
+.locked .pic *,.locked .nm,.locked .ch{visibility:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:16px 0 12px;color:var(--mute);font-size:14px;gap:8px;flex-wrap:wrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{background:var(--bg2);color:var(--mute);border:0;border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700}
+.filters button.on{background:var(--accent);color:var(--ink);font-weight:900}
+.ms{background:var(--bg2);border-radius:20px;padding:14px 26px 12px}
+.ms-t{font-size:14px;color:var(--mute);font-weight:700}
+.track{position:relative;height:8px;border-radius:8px;background:#3d3163;margin:18px 0 50px}
+.fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),#ff9a4d);transition:width .9s cubic-bezier(.3,1,.4,1)}
+.node{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;background:#3d3163;border:3px solid #55487f;transform:translate(-50%,-50%);transition:background .4s,transform .4s}
+.node.on{background:var(--accent);border-color:#fff3c9;transform:translate(-50%,-50%) scale(1.15)}
+.node span{position:absolute;top:30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;text-align:center;color:var(--mute);line-height:1.25;font-weight:700}
+.node.on span{color:var(--paper)}
+.node.a span{left:-10px;transform:none;text-align:left}.node.z span{left:auto;right:-10px;transform:none;text-align:right}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
+.modal.on{display:flex;animation:fade .25s}
+.big{width:min(300px,80vw);aspect-ratio:2/3.1;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.sumbox{background:var(--bg);border-radius:24px;max-height:86vh;overflow:auto;padding:18px;width:100%;max-width:520px;text-align:center}
+.sumbox h2{margin:0 0 14px;font-size:20px;font-weight:900}
+.sumbox .grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));margin-bottom:16px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,30px);background:var(--accent);color:var(--ink);padding:12px 20px;border-radius:16px;font-weight:900;opacity:0;pointer-events:none;transition:.4s;z-index:30;text-align:center;max-width:86vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header><div class="logo">SpecialCards</div><div class="by">Made by Fletz</div></header>
+<main>
+  <section id="v-pack" class="view on">
+    <div class="stage">
+      <div class="status"><div><b id="pc">1</b><small>Packs bereit</small></div><div><b id="tm">30:00</b><small>bis zu den nächsten</small></div></div>
+      <div id="cards" class="row3" hidden></div>
+      <button id="pack" class="pack"><span class="shine"></span><span class="emb"></span><span class="pk-t">SpecialCards</span><span class="pk-s">Made by Fletz</span></button>
+      <div id="hint" class="hint"></div>
+      <button id="again" class="btn" hidden>Weiter</button>
+      <button id="all" class="btn ghost" hidden>Alle öffnen</button>
+    </div>
+  </section>
+  <section id="v-lib" class="view">
+    <div class="ms"><div class="ms-t" id="mst"></div><div class="track" id="track"></div></div>
+    <div class="bar"><span id="prog"></span><button id="reset" class="btn ghost">Zurücksetzen</button></div>
+    <div id="filters" class="filters"></div>
+    <div id="grid" class="grid"></div>
+  </section>
+</main>
+<nav><button data-v="pack" class="on">Packs</button><button data-v="lib">Bibliothek</button></nav>
+<div id="flash"></div><div id="toast"></div>
+<div id="modal" class="modal"><div class="big" id="big"></div></div>
+<div id="sum" class="modal"><div class="sumbox"><h2 id="sumt"></h2><div class="grid" id="sumg"></div><button class="btn" id="sumx">Schließen</button></div></div>
+
+<script>
+/* ============================================================
+   HIER BEARBEITEN: deine Karten
+   name:   Name der Person
+   chance: Wahrscheinlichkeit (je höher, desto häufiger)
+   img:    Pfad zu deinem Bild, z. B. "bilder/anna.png". Leer = Platzhalter
+   ============================================================ */
+const CARDS = [
+  {id:1,  name:"Person 1",  chance:18, img:""},
+  {id:2,  name:"Person 2",  chance:16, img:""},
+  {id:3,  name:"Person 3",  chance:14, img:""},
+  {id:4,  name:"Person 4",  chance:12, img:""},
+  {id:5,  name:"Person 5",  chance:10, img:""},
+  {id:6,  name:"Person 6",  chance:8,  img:""},
+  {id:7,  name:"Person 7",  chance:7,  img:""},
+  {id:8,  name:"Person 8",  chance:5,  img:""},
+  {id:9,  name:"Person 9",  chance:4,  img:""},
+  {id:10, name:"Person 10", chance:3,  img:""},
+  {id:11, name:"Person 11", chance:2,  img:""},
+  {id:12, name:"Person 12", chance:1,  img:""}
+];
+/* Seltenheit nach Wahrscheinlichkeit */
+const TIERS = [
+  {min:12, cls:"r1", label:"Gewöhnlich"},
+  {min:5,  cls:"r2", label:"Selten"},
+  {min:2,  cls:"r3", label:"Episch"},
+  {min:0,  cls:"r4", label:"Legendär"}
+];
+/* Meilensteine: ab "at" geöffneten Packs gibt es "per" Packs je Runde */
+const INTERVAL = 30 * 60 * 1000;   /* Länge einer Runde: 30 Minuten */
+const MS = [{at:0, per:1}, {at:3, per:2}, {at:10, per:33}];
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const tier = c => TIERS.find(t => c.chance >= t.min);
+const KEY = "specialcards-v1";
+const fresh = () => ({owned:{}, packs:1, opened:0, nextAt:Date.now() + INTERVAL});
+let state = null;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+if (!state) {
+  state = fresh();
+  try { const old = JSON.parse(localStorage.getItem("kartensammler-v1"));
+    if (old && old.owned) { state.owned = old.owned; state.opened = Math.floor(Object.values(old.owned).reduce((a,b)=>a+b,0)/3); } } catch(e){}
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const per = () => [...MS].reverse().find(m => state.opened >= m.at).per;
+const packWord = n => n > 1 ? "Packs" : "Pack";
+
+function cardHTML(c, o = {}) {
+  const t = tier(c), hue = (c.id * 47) % 360;
+  const ini = c.name.split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase();
+  const pic = c.img ? `<img src="${c.img}" alt="${c.name}">`
+    : `<div class="ph" style="background:hsl(${hue} 45% 52%);width:100%;height:100%;display:flex;align-items:center;justify-content:center">${ini}</div>`;
+  return `<div class="card ${t.cls}">${o.isNew ? '<span class="new">NEU</span>' : ''}${o.count > 1 ? `<span class="cnt">×${o.count}</span>` : ''}
+    <div class="pic">${pic}</div><div class="nm">${c.name}</div><div class="ch">${t.label} · ${c.chance} %</div></div>`;
+}
+
+/* 3 verschiedene Personen, gewichtet nach Wahrscheinlichkeit */
+function draw3() {
+  const pool = [...CARDS], out = [];
+  for (let i = 0; i < 3 && pool.length; i++) {
+    let r = Math.random() * pool.reduce((s, c) => s + c.chance, 0), k = 0;
+    while (k < pool.length - 1 && r >= pool[k].chance) { r -= pool[k].chance; k++; }
+    out.push(pool.splice(k, 1)[0]);
+  }
+  return out;
+}
+/* ein Pack verbrauchen */
+function consume() {
+  state.packs--; state.opened++;
+  return draw3().map(c => { const isNew = !state.owned[c.id]; state.owned[c.id] = (state.owned[c.id] || 0) + 1; return {c, isNew}; });
+}
+
+/* Takt: alle 30 Min gibt es neue Packs. Sie werden NICHT angesammelt. */
+let busy = false, revealing = false;
+function tick() {
+  if (Date.now() >= state.nextAt) { state.packs = per(); state.nextAt = Date.now() + INTERVAL; save(); }
+  const s = Math.ceil(Math.max(0, state.nextAt - Date.now()) / 1000);
+  $("#tm").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  $("#pc").textContent = state.packs;
+  $("#pack").classList.toggle("empty", state.packs < 1);
+  $("#all").hidden = revealing || busy || state.packs < 2;
+  $("#all").textContent = `Alle öffnen (${state.packs})`;
+  if (!revealing && !busy) $("#hint").textContent = state.packs > 0 ? "Tippe auf das Pack, um es zu öffnen." : "Gerade ist kein Pack da. Das nächste kommt bald.";
+}
+setInterval(tick, 1000);
+
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 3200); }
+function afterOpen(prev) {
+  save(); renderLib();
+  if (per() > prev) toast(`Meilenstein erreicht! Ab der nächsten Runde: ${per()} ${packWord(per())}`);
+}
+function flash() { const f = $("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+function burst(el) {
+  const cls = [...el.classList].find(c => /^r[1-4]$/.test(c)), n = {r2:8, r3:18, r4:30}[cls];
+  if (!n) return;
+  const r = el.getBoundingClientRect(), col = getComputedStyle(el).getPropertyValue("--c");
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, d = 60 + Math.random() * 110, p = document.createElement("i");
+    p.className = "pt";
+    p.style.cssText = `left:${r.left + r.width/2}px;top:${r.top + r.height/2}px;background:${col};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;
+    document.body.append(p); setTimeout(() => p.remove(), 900);
+  }
+}
+
+$("#pack").onclick = () => {
+  if (busy || revealing) return;
+  if (state.packs < 1) { $("#hint").textContent = "Das nächste Pack kommt in " + $("#tm").textContent + "."; return; }
+  busy = true; $("#all").hidden = true;
+  const pack = $("#pack"); pack.classList.add("charge");
+  setTimeout(() => {
+    flash(); pack.classList.remove("charge"); pack.classList.add("tear");
+    setTimeout(() => {
+      pack.hidden = true; pack.classList.remove("tear");
+      const prev = per(); reveal(consume()); afterOpen(prev);
+    }, 250);
+  }, 900);
+};
+function reveal(res) {
+  busy = false; revealing = true;
+  const wrap = $("#cards");
+  wrap.innerHTML = res.map((r, i) => `<div class="slot ${tier(r.c).cls}" style="animation-delay:${i*.14}s;--rot:${(i-1)*8}deg"><div class="flip"><div class="face back"></div><div class="face front">${cardHTML(r.c, {isNew:r.isNew})}</div></div></div>`).join("");
+  wrap.hidden = false; $("#hint").textContent = "Tippe die Karten an, um sie umzudrehen.";
+  let n = 0;
+  wrap.querySelectorAll(".slot").forEach(s => s.onclick = () => {
+    if (s.classList.contains("open")) return;
+    s.classList.add("open"); setTimeout(() => burst(s), 380);
+    if (++n === res.length) { $("#hint").textContent = "Alle Karten liegen in deiner Bibliothek."; $("#again").hidden = false; }
+  });
+}
+$("#again").onclick = () => {
+  revealing = false; $("#cards").hidden = true; $("#again").hidden = true; $("#pack").hidden = false; tick();
+};
+$("#all").onclick = () => {
+  if (busy || revealing || state.packs < 1) return;
+  const prev = per(), n = state.packs, map = {};
+  while (state.packs > 0) consume().forEach(r => {
+    const m = map[r.c.id] || (map[r.c.id] = {c:r.c, n:0, isNew:false}); m.n++; if (r.isNew) m.isNew = true;
+  });
+  $("#sumt").textContent = `${n} ${packWord(n)} geöffnet`;
+  $("#sumg").innerHTML = Object.values(map).sort((a, b) => a.c.chance - b.c.chance)
+    .map(m => `<div class="item">${cardHTML(m.c, {isNew:m.isNew, count:m.n})}</div>`).join("");
+  $("#sum").classList.add("on"); flash(); afterOpen(prev); tick();
+};
+$("#sumx").onclick = () => $("#sum").classList.remove("on");
+
+/* Bibliothek + Meilensteinleiste */
+let filter = "all";
+function renderLib() {
+  const have = CARDS.filter(c => state.owned[c.id]).length, top = MS[MS.length - 1].at;
+  $("#prog").textContent = `${have} von ${CARDS.length} Karten gesammelt`;
+  $("#mst").textContent = `${state.opened} ${packWord(state.opened)} geöffnet · aktuell ${per()} ${packWord(per())} alle 30 Min`;
+  $("#track").innerHTML = `<div class="fill" style="width:${Math.min(state.opened, top) / top * 100}%"></div>` +
+    MS.map((m, i) => `<div class="node ${state.opened >= m.at ? "on" : ""} ${i === 0 ? "a" : i === MS.length - 1 ? "z" : ""}" style="left:${m.at / top * 100}%"><span>${m.at === 0 ? "Start" : m.at + " geöffnet"}<br>${m.per} ${packWord(m.per)} / 30 Min</span></div>`).join("");
+  $("#filters").innerHTML = [{k:"all",l:"Alle"}, ...TIERS.map(t => ({k:t.cls,l:t.label})), {k:"miss",l:"Fehlend"}]
+    .map(f => `<button data-f="${f.k}" class="${filter === f.k ? "on" : ""}">${f.l}</button>`).join("");
+  const list = CARDS.filter(c => filter === "all" || (filter === "miss" ? !state.owned[c.id] : tier(c).cls === filter));
+  $("#grid").innerHTML = list.length ? list.map(c => {
+    const n = state.owned[c.id] || 0;
+    return `<div class="item ${n ? "" : "locked"}" data-id="${c.id}">${cardHTML(c, {count:n})}</div>`;
+  }).join("") : '<p class="hint">Hier ist noch nichts.</p>';
+}
+$("#filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; renderLib(); } };
+$("#grid").onclick = e => {
+  const it = e.target.closest(".item");
+  if (!it || it.classList.contains("locked")) return;
+  $("#big").innerHTML = cardHTML(CARDS.find(c => c.id == it.dataset.id));
+  $("#modal").classList.add("on");
+};
+$("#modal").onclick = () => $("#modal").classList.remove("on");
+$("#reset").onclick = () => {
+  const b = $("#reset");
+  if (b.dataset.armed) { state = fresh(); save(); renderLib(); tick(); b.textContent = "Zurücksetzen"; delete b.dataset.armed; }
+  else { b.dataset.armed = 1; b.textContent = "Wirklich alles löschen?"; setTimeout(() => { b.textContent = "Zurücksetzen"; delete b.dataset.armed; }, 3000); }
+};
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.v));
+});
+renderLib(); tick(); save();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
