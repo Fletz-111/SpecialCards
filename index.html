@@ -107,6 +107,22 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,30px);background:var(--accent);color:var(--ink);padding:12px 20px;border-radius:16px;font-weight:900;opacity:0;pointer-events:none;transition:.4s;z-index:30;text-align:center;max-width:86vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ms-h b{font-size:20px;font-weight:900;color:var(--accent)}
+.ms-h span{font-size:13px;color:var(--mute);font-weight:700}
+.track{margin:22px 0 58px}
+.node{width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#8d86a8}
+.node span{top:38px}
+.node.z span{right:-4px}
+.node.st{width:14px;height:14px}.node.st span{top:22px}
+.node.on.free{background:var(--accent);border-color:#fff3c9;color:var(--ink)}
+.node.up{border-color:#ff6fb1}
+.node.on.up{background:linear-gradient(135deg,#ff6fb1,var(--accent));border-color:#fff3c9;color:var(--ink)}
+.node.done{border-color:#2ec4a6}
+.node.on.done{background:#2ec4a6;border-color:#c9fff1;color:#fff}
+.r5{--c:#2ec4a6}
+.r5.card{box-shadow:0 0 18px #2ec4a699}
+.card.r5::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#fff8 50%,transparent 65%);transform:translateX(-120%);animation:sheen 3.6s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -123,7 +139,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
     </div>
   </section>
   <section id="v-lib" class="view">
-    <div class="ms"><div class="ms-t" id="mst"></div><div class="track" id="track"></div></div>
+    <div class="ms"><div class="ms-h"><b id="lvl"></b><span id="mst"></span></div><div class="track" id="track"></div></div>
     <div class="bar"><span id="prog"></span><button id="reset" class="btn ghost">Zurücksetzen</button></div>
     <div id="filters" class="filters"></div>
     <div id="grid" class="grid"></div>
@@ -167,13 +183,28 @@ const TIERS = [
 ];
 /* Meilensteine: ab "at" geöffneten Packs gibt es "per" Packs je Runde */
 const INTERVAL = 30 * 60 * 1000;   /* Länge einer Runde: 30 Minuten */
-const MS = [{at:0, per:1}, {at:3, per:2}, {at:10, per:3}];
+/* Level: "from" = Start der Leiste, "steps" = Geschenke auf der Leiste
+   free:n = n Gratis-Packs | per:n = dauerhaft n Packs / 30 Min | done:true = Level geschafft */
+const LEVELS = [
+  {from:0,  steps:[{at:5, free:1}, {at:10, per:2}, {at:15, done:true}]},
+  {from:15, steps:[{at:25, free:1}, {at:40, free:2}, {at:50, done:true}]},
+  {from:50, steps:[{at:60, free:2}, {at:75, per:3}, {at:100, done:true}]}
+];
+/* Meilensteinkarten: je eine pro Level (ids müssen ab 101 sein, Name und Bild trägst du ein) */
+const MCARDS = [
+  {id:101, name:"Meilenstein 1", ms:true, img:""},
+  {id:102, name:"Meilenstein 2", ms:true, img:""},
+  {id:103, name:"Meilenstein 3", ms:true, img:""}
+];
+const ALLCARDS = [...CARDS, ...MCARDS];
+const STEPS = LEVELS.flatMap((L, li) => L.steps.map(s => ({...s, level:li})));
+const curLevel = () => STEPS.slice(0, state.step).filter(s => s.done).length;
 /* ============================================================ */
 
 const $ = s => document.querySelector(s);
-const tier = c => TIERS.find(t => c.chance >= t.min);
+const tier = c => c.ms ? {cls:"r5", label:"Meilenstein"} : TIERS.find(t => c.chance >= t.min);
 const KEY = "specialcards-v1";
-const fresh = () => ({owned:{}, packs:1, opened:0, nextAt:Date.now() + INTERVAL});
+const fresh = () => ({owned:{}, packs:1, bonus:0, opened:0, step:0, rate:1, nextAt:Date.now() + INTERVAL});
 let state = null;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!state) {
@@ -182,7 +213,9 @@ if (!state) {
     if (old && old.owned) { state.owned = old.owned; state.opened = Math.floor(Object.values(old.owned).reduce((a,b)=>a+b,0)/3); } } catch(e){}
 }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
-const per = () => [...MS].reverse().find(m => state.opened >= m.at).per;
+state.bonus ??= 0; state.step ??= 0; state.rate ??= 1;
+const total = () => state.packs + state.bonus;
+const per = () => state.rate || 1;
 const packWord = n => n > 1 ? "Packs" : "Pack";
 
 function cardHTML(c, o = {}) {
@@ -191,7 +224,7 @@ function cardHTML(c, o = {}) {
   const pic = c.img ? `<img src="${c.img}" alt="${c.name}">`
     : `<div class="ph" style="background:hsl(${hue} 45% 52%);width:100%;height:100%;display:flex;align-items:center;justify-content:center">${ini}</div>`;
   return `<div class="card ${t.cls}">${o.isNew ? '<span class="new">NEU</span>' : ''}${o.count > 1 ? `<span class="cnt">×${o.count}</span>` : ''}
-    <div class="pic">${pic}</div><div class="nm">${c.name}</div><div class="ch">${t.label} · ${c.chance} %</div></div>`;
+    <div class="pic">${pic}</div><div class="nm">${c.name}</div><div class="ch">${c.ms ? t.label : t.label + " · " + c.chance + " %"}</div></div>`;
 }
 
 /* 3 verschiedene Personen, gewichtet nach Wahrscheinlichkeit */
@@ -206,7 +239,8 @@ function draw3() {
 }
 /* ein Pack verbrauchen */
 function consume() {
-  state.packs--; state.opened++;
+  if (state.packs > 0) state.packs--; else state.bonus--;
+  state.opened++;
   return draw3().map(c => { const isNew = !state.owned[c.id]; state.owned[c.id] = (state.owned[c.id] || 0) + 1; return {c, isNew}; });
 }
 
@@ -216,19 +250,16 @@ function tick() {
   if (Date.now() >= state.nextAt) { state.packs = per(); state.nextAt = Date.now() + INTERVAL; save(); }
   const s = Math.ceil(Math.max(0, state.nextAt - Date.now()) / 1000);
   $("#tm").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-  $("#pc").textContent = state.packs;
-  $("#pack").classList.toggle("empty", state.packs < 1);
-  $("#all").hidden = revealing || busy || state.packs < 2;
-  $("#all").textContent = `Alle öffnen (${state.packs})`;
-  if (!revealing && !busy) $("#hint").textContent = state.packs > 0 ? "Tippe auf das Pack, um es zu öffnen." : "Gerade ist kein Pack da. Das nächste kommt bald.";
+  $("#pc").textContent = total();
+  $("#pack").classList.toggle("empty", total() < 1);
+  $("#all").hidden = revealing || busy || total() < 2;
+  $("#all").textContent = `Alle öffnen (${total()})`;
+  if (!revealing && !busy) $("#hint").textContent = total() > 0 ? "Tippe auf das Pack, um es zu öffnen." : "Gerade ist kein Pack da. Das nächste kommt bald.";
 }
 setInterval(tick, 1000);
 
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 3200); }
-function afterOpen(prev) {
-  save(); renderLib();
-  if (per() > prev) toast(`Meilenstein erreicht! Ab der nächsten Runde: ${per()} ${packWord(per())}`);
-}
+function afterOpen() { checkRewards(); save(); renderLib(); }
 function flash() { const f = $("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
 function burst(el) {
   const cls = [...el.classList].find(c => /^r[1-4]$/.test(c)), n = {r2:8, r3:18, r4:30}[cls];
@@ -244,14 +275,14 @@ function burst(el) {
 
 $("#pack").onclick = () => {
   if (busy || revealing) return;
-  if (state.packs < 1) { $("#hint").textContent = "Das nächste Pack kommt in " + $("#tm").textContent + "."; return; }
+  if (total() < 1) { $("#hint").textContent = "Das nächste Pack kommt in " + $("#tm").textContent + "."; return; }
   busy = true; $("#all").hidden = true;
   const pack = $("#pack"); pack.classList.add("charge");
   setTimeout(() => {
     flash(); pack.classList.remove("charge"); pack.classList.add("tear");
     setTimeout(() => {
       pack.hidden = true; pack.classList.remove("tear");
-      const prev = per(); reveal(consume()); afterOpen(prev);
+      reveal(consume()); afterOpen();
     }, 250);
   }, 900);
 };
@@ -268,32 +299,75 @@ function reveal(res) {
   });
 }
 $("#again").onclick = () => {
-  revealing = false; $("#cards").hidden = true; $("#again").hidden = true; $("#pack").hidden = false; tick();
+  revealing = false; $("#cards").hidden = true; $("#again").hidden = true; $("#pack").hidden = false; tick(); flushMs();
 };
 $("#all").onclick = () => {
-  if (busy || revealing || state.packs < 1) return;
-  const prev = per(), n = state.packs, map = {};
-  while (state.packs > 0) consume().forEach(r => {
+  if (busy || revealing || total() < 1) return;
+  const n = total(), map = {};
+  while (total() > 0) consume().forEach(r => {
     const m = map[r.c.id] || (map[r.c.id] = {c:r.c, n:0, isNew:false}); m.n++; if (r.isNew) m.isNew = true;
   });
   $("#sumt").textContent = `${n} ${packWord(n)} geöffnet`;
   $("#sumg").innerHTML = Object.values(map).sort((a, b) => a.c.chance - b.c.chance)
     .map(m => `<div class="item">${cardHTML(m.c, {isNew:m.isNew, count:m.n})}</div>`).join("");
-  $("#sum").classList.add("on"); flash(); afterOpen(prev); tick();
+  $("#sum").classList.add("on"); flash(); afterOpen(); tick(); flushMs();
 };
 $("#sumx").onclick = () => $("#sum").classList.remove("on");
+
+/* Level-System */
+let pendingMs = null;
+function checkRewards() {
+  const msgs = [];
+  while (state.step < STEPS.length && state.opened >= STEPS[state.step].at) {
+    const s = STEPS[state.step++];
+    if (s.free) { state.bonus += s.free; msgs.push(`Geschenk: +${s.free} Gratis-${packWord(s.free)}`); }
+    if (s.per) { state.rate = s.per; msgs.push(`Upgrade: ab der nächsten Runde ${s.per} Packs / 30 Min`); }
+    if (s.done) {
+      const mc = MCARDS[s.level];
+      if (mc) { state.owned[mc.id] = (state.owned[mc.id] || 0) + 1; pendingMs = mc; }
+      msgs.push(`Level ${s.level + 1} geschafft!`);
+    }
+  }
+  if (msgs.length) toast(msgs.join(" · "));
+}
+function flushMs() {
+  if (!pendingMs) return;
+  $("#big").innerHTML = cardHTML(pendingMs, {isNew:true});
+  $("#modal").classList.add("on"); pendingMs = null;
+}
+const ICON = {
+  gift: '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 9h18v4H3zM5 14h14v7H5z"/><rect x="11" y="9" width="2" height="12" fill="#2b2140" opacity=".4"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 9C8 9 7 4.5 9.5 4.5S12 7 12 9ZM12 9c4 0 5-4.5 2.5-4.5S12 7 12 9Z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>'
+};
+function renderMs() {
+  const L = curLevel(), lv = LEVELS[L];
+  if (!lv) {
+    $("#lvl").textContent = "Level " + LEVELS.length + " geschafft";
+    $("#mst").textContent = "Mehr Level bald!";
+    $("#track").innerHTML = '<div class="fill" style="width:100%"></div>';
+    return;
+  }
+  const a = lv.from, b = lv.steps[lv.steps.length - 1].at, pos = x => (x - a) / (b - a) * 100;
+  $("#lvl").textContent = "Level " + (L + 1);
+  $("#mst").textContent = `${state.opened} geöffnet · ${per()} ${packWord(per())} / 30 Min`;
+  $("#track").innerHTML = `<div class="fill" style="width:${Math.min(100, pos(state.opened))}%"></div>` +
+    `<div class="node st a on" style="left:0">${L === 0 ? "<span>Start</span>" : ""}</div>` +
+    lv.steps.map((s, i) => {
+      const kind = s.done ? "done" : s.per ? "up" : "free";
+      const sub = s.done ? "Karte" : s.per ? "↑ " + s.per + " Packs" : "+" + s.free + " " + packWord(s.free);
+      return `<div class="node ${kind} ${state.opened >= s.at ? "on" : ""} ${i === lv.steps.length - 1 ? "z" : ""}" style="left:${pos(s.at)}%">${s.done ? ICON.star : ICON.gift}<span>${s.at}<br>${sub}</span></div>`;
+    }).join("");
+}
 
 /* Bibliothek + Meilensteinleiste */
 let filter = "all";
 function renderLib() {
-  const have = CARDS.filter(c => state.owned[c.id]).length, top = MS[MS.length - 1].at;
+  const have = CARDS.filter(c => state.owned[c.id]).length;
   $("#prog").textContent = `${have} von ${CARDS.length} Karten gesammelt`;
-  $("#mst").textContent = `${state.opened} ${packWord(state.opened)} geöffnet · aktuell ${per()} ${packWord(per())} alle 30 Min`;
-  $("#track").innerHTML = `<div class="fill" style="width:${Math.min(state.opened, top) / top * 100}%"></div>` +
-    MS.map((m, i) => `<div class="node ${state.opened >= m.at ? "on" : ""} ${i === 0 ? "a" : i === MS.length - 1 ? "z" : ""}" style="left:${m.at / top * 100}%"><span>${m.at === 0 ? "Start" : m.at + " geöffnet"}<br>${m.per} ${packWord(m.per)} / 30 Min</span></div>`).join("");
-  $("#filters").innerHTML = [{k:"all",l:"Alle"}, ...TIERS.map(t => ({k:t.cls,l:t.label})), {k:"miss",l:"Fehlend"}]
+  renderMs();
+  $("#filters").innerHTML = [{k:"all",l:"Alle"}, ...TIERS.map(t => ({k:t.cls,l:t.label})), {k:"r5",l:"Meilenstein"}, {k:"miss",l:"Fehlend"}]
     .map(f => `<button data-f="${f.k}" class="${filter === f.k ? "on" : ""}">${f.l}</button>`).join("");
-  const list = CARDS.filter(c => filter === "all" || (filter === "miss" ? !state.owned[c.id] : tier(c).cls === filter));
+  const list = ALLCARDS.filter(c => filter === "all" || (filter === "miss" ? !state.owned[c.id] : tier(c).cls === filter));
   $("#grid").innerHTML = list.length ? list.map(c => {
     const n = state.owned[c.id] || 0;
     return `<div class="item ${n ? "" : "locked"}" data-id="${c.id}">${cardHTML(c, {count:n})}</div>`;
@@ -303,7 +377,7 @@ $("#filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.datas
 $("#grid").onclick = e => {
   const it = e.target.closest(".item");
   if (!it || it.classList.contains("locked")) return;
-  $("#big").innerHTML = cardHTML(CARDS.find(c => c.id == it.dataset.id));
+  $("#big").innerHTML = cardHTML(ALLCARDS.find(c => c.id == it.dataset.id));
   $("#modal").classList.add("on");
 };
 $("#modal").onclick = () => $("#modal").classList.remove("on");
@@ -316,7 +390,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.v));
 });
-renderLib(); tick(); save();
+checkRewards(); renderLib(); tick(); save();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
