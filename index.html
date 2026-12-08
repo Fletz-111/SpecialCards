@@ -192,9 +192,9 @@ const LEVELS = [
 ];
 /* Meilensteinkarten: je eine pro Level (ids müssen ab 101 sein, Name und Bild trägst du ein) */
 const MCARDS = [
-  {id:101, name:"Meilenstein 1", ms:true, img:"bilder/meilenstein-1.svg"},
-  {id:102, name:"Meilenstein 2", ms:true, img:"bilder/meilenstein-2.svg"},
-  {id:103, name:"Meilenstein 3", ms:true, img:"bilder/meilenstein-3.svg"}
+  {id:101, name:"Meilenstein 1", ms:true, img:"Bilder/meilenstein-1.svg"},
+  {id:102, name:"Meilenstein 2", ms:true, img:"Bilder/meilenstein-2.svg"},
+  {id:103, name:"Meilenstein 3", ms:true, img:"Bilder/meilenstein-3.svg"}
 ];
 const ALLCARDS = [...CARDS, ...MCARDS];
 const STEPS = LEVELS.flatMap((L, li) => L.steps.map(s => ({...s, level:li})));
