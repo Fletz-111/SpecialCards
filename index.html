@@ -154,12 +154,36 @@ nav button{padding:16px 4px;font-size:15px}
 .obuy.no{background:#3d3163;color:var(--mute)}
 .big{position:relative}
 .sellbtn{position:absolute;top:calc(100% + 14px);left:0;right:0;width:100%}
+/* Schalter-Scrollen */
+main{scroll-snap-type:y mandatory;scroll-padding-top:12px}
+.pg1{min-height:100%;display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always}
+.pg1 .stage{flex:1;min-height:0}
+.pg2{min-height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.down{display:block;margin:0 auto;background:none;border:0;color:var(--mute);font:inherit;font-size:14px;font-weight:800;padding:8px 18px}
+.down span{display:inline-block;margin-left:6px;animation:bob 1.6s ease-in-out infinite}
+.down.up span{margin:0 6px 0 0;animation:none}
+@keyframes bob{50%{transform:translateY(4px)}}
+/* Pack-Stapel */
+.offers{align-items:end;gap:10px 8px}
+.offer{justify-content:flex-end}
+.stack{position:relative;width:100%;padding-top:calc((var(--n) - 1) * 5px)}
+.stack .mpack{border:1px solid #a85a1c}
+.stack .mpack.front{position:relative;z-index:20;transform:none}
+.stack .mpack.back{position:absolute;left:0;right:0;top:calc(var(--j) * 5px);z-index:var(--j);filter:brightness(var(--b));transform:translateX(var(--x)) rotate(var(--r));background:linear-gradient(155deg,#ffd86b,#f0933a 60%,#d9702a)}
+.shiny .stack{animation:glowp 2.4s ease-in-out infinite}
+@keyframes glowp{0%,100%{filter:drop-shadow(0 0 3px #ffd86b88)}50%{filter:drop-shadow(0 0 12px #ffd86b)}}
+.shiny .mpack{background:linear-gradient(155deg,#fff3b0,#ffd04d 45%,#f29a2e)}
+.shiny .stack .mpack.back{background:linear-gradient(155deg,#fff3b0,#ffd04d 45%,#f29a2e)}
+.shiny .ox{text-shadow:0 0 10px #ffcf5c}
+.spk{position:absolute;width:12px;height:12px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:tw 1.8s ease-in-out infinite;z-index:30;pointer-events:none}
+@keyframes tw{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
 <header><div class="logo">SpecialCards (Beta)</div><div class="by">Made by Fletz</div></header>
 <main>
   <section id="v-pack" class="view on">
+    <div class="pg1">
     <div class="stage">
       <div class="status"><div><b id="pc">1</b><small>Packs bereit</small></div><div><b id="tm">30:00</b><small>bis zu den nächsten</small></div></div>
       <div id="cards" class="row3" hidden></div>
@@ -168,24 +192,27 @@ nav button{padding:16px 4px;font-size:15px}
       <button id="again" class="btn" hidden>Weiter</button>
       <button id="all" class="btn ghost" hidden>Alle öffnen</button>
     </div>
+      <button class="down" id="godown">Markt<span>▾</span></button>
+    </div>
+    <div class="pg2" id="pg2">
+      <button class="down up" id="goup"><span>▴</span>Packs</button>
+      <div class="mtop">
+        <button class="mtile" data-p="trade"><b>Trade</b><small>Karten tauschen</small></button>
+        <button class="mtile" data-p="new"><b>Neue Karten</b><small>Die neuesten 6</small></button>
+      </div>
+      <div id="mp-trade" class="mpanel" hidden>
+        <p class="note">Tauschen kommt bald! Dann kannst du anderen Spielern Karten anbieten und Angebote annehmen, ändern oder ablehnen.</p>
+      </div>
+      <div id="mp-new" class="mpanel" hidden><div class="hscroll" id="newlist"></div></div>
+      <div class="mhead"><h2>Packs</h2><span class="wallet"><i class="coin"></i><b id="coins">0</b></span></div>
+      <div class="offers" id="offers"></div>
+    </div>
   </section>
   <section id="v-lib" class="view">
     <div class="ms"><div class="ms-h"><b id="lvl"></b><span id="mst"></span></div><div class="track" id="track"></div></div>
     <div class="bar"><span id="prog"></span><button id="reset" class="btn ghost">Zurücksetzen</button></div>
     <div id="filters" class="filters"></div>
     <div id="grid" class="grid"></div>
-  </section>
-  <section id="v-mkt" class="view">
-    <div class="mtop">
-      <button class="mtile" data-p="trade"><b>Trade</b><small>Karten tauschen</small></button>
-      <button class="mtile" data-p="new"><b>Neue Karten</b><small>Die neuesten 6</small></button>
-    </div>
-    <div id="mp-trade" class="mpanel" hidden>
-      <p class="note">Tauschen kommt bald! Dann kannst du anderen Spielern Karten anbieten und Angebote annehmen, ändern oder ablehnen.</p>
-    </div>
-    <div id="mp-new" class="mpanel" hidden><div class="hscroll" id="newlist"></div></div>
-    <div class="mhead"><h2>Packs</h2><span class="wallet"><i class="coin"></i><b id="coins">0</b></span></div>
-    <div class="offers" id="offers"></div>
   </section>
   <section id="v-acc" class="view">
     <div class="box" id="acc-out">
@@ -209,7 +236,7 @@ nav button{padding:16px 4px;font-size:15px}
     <p class="note" id="acc-msg"></p>
   </section>
 </main>
-<nav><button data-v="pack" class="on">Packs</button><button data-v="lib">Bibliothek</button><button data-v="mkt">Markt</button><button data-v="acc">Konto</button></nav>
+<nav><button data-v="pack" class="on">Packs</button><button data-v="lib">Bibliothek</button><button data-v="acc">Konto</button></nav>
 <div id="flash"></div><div id="toast"></div>
 <div id="modal" class="modal"><div class="big" id="big"></div></div>
 <div id="sum" class="modal"><div class="sumbox"><h2 id="sumt"></h2><div class="grid" id="sumg"></div><button class="btn" id="sumx">Schließen</button></div></div>
@@ -551,13 +578,21 @@ $("#sug-send").onclick = async () => {
 renderAcc();
 /* ===== Markt ===== */
 const COIN = "Coins";
-const OFFERS = [{price:30, n:1}, {price:70, n:3}, {price:100, n:5}, {price:150, n:8}];
+const OFFERS = [{price:30, n:1}, {price:70, n:3}, {price:100, n:5}, {price:150, n:8, shiny:true}];
 const SELL = {r1:1, r2:3, r3:8, r4:20};
 
+function stackHTML(o) {
+  let h = "";
+  for (let j = 0; j < o.n - 1; j++) {
+    const k = j / (o.n - 1);
+    h += `<div class="mpack back" style="--j:${j};--b:${(.62 + .3 * k).toFixed(2)};--x:${j % 2 ? 2 : -2}px;--r:${j % 2 ? 1.6 : -1.6}deg">${o.shiny ? `<span class="shine" style="animation-delay:${(j * .15).toFixed(2)}s"></span>` : ""}</div>`;
+  }
+  return `<div class="stack" style="--n:${o.n}">${h}<div class="mpack front"><span class="memb"></span>${o.shiny ? '<span class="shine"></span>' : ""}</div>${o.shiny ? '<i class="spk" style="top:4%;right:2%"></i><i class="spk" style="top:45%;left:-3%;animation-delay:.9s"></i>' : ""}</div>`;
+}
 function renderMarket() {
   $("#coins").textContent = state.coins;
   $("#offers").innerHTML = OFFERS.map((o, i) =>
-    `<div class="offer"><div class="ox">${o.n}x</div><div class="mpack"><span class="memb"></span></div>
+    `<div class="offer ${o.shiny ? "shiny" : ""}"><div class="ox">${o.n}x</div>${stackHTML(o)}
      <button class="obuy ${state.coins < o.price ? "no" : ""}" data-i="${i}">${o.price} ${COIN}</button></div>`).join("");
   $("#newlist").innerHTML = CARDS.slice(-6).reverse().map(c => `<div class="nitem">${cardHTML(c, {isNew:true})}</div>`).join("");
 }
@@ -574,8 +609,6 @@ document.querySelectorAll(".mtile").forEach(t => t.onclick = () => {
   document.querySelectorAll(".mpanel").forEach(p => p.hidden = true);
   if (open) { t.classList.add("on"); $("#mp-" + t.dataset.p).hidden = false; }
 });
-document.querySelector('nav button[data-v="mkt"]').addEventListener("click", renderMarket);
-
 $("#grid").onclick = e => {
   const it = e.target.closest(".item");
   if (!it || it.classList.contains("locked")) return;
@@ -592,6 +625,8 @@ $("#big").onclick = e => {
   save(); renderLib(); renderMarket(); toast(`+${price} ${COIN}`);
   $("#modal").classList.remove("on");
 };
+$("#godown").onclick = () => $("#pg2").scrollIntoView({behavior:"smooth", block:"start"});
+$("#goup").onclick = () => document.querySelector("#v-pack .pg1").scrollIntoView({behavior:"smooth", block:"start"});
 renderMarket();
 checkRewards(); renderLib(); tick(); save();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
