@@ -278,7 +278,7 @@ function consume() {
   return draw3().map(c => { const isNew = !state.owned[c.id]; state.owned[c.id] = (state.owned[c.id] || 0) + 1; return {c, isNew}; });
 }
 
-/* Takt: alle 30 Min gibt es neue Packs. Sie werden NICHT angesammelt. */
+/* Takt: Jede Stunde gibt es neue Packs. Sie werden NICHT angesammelt. */
 let busy = false, revealing = false;
 function tick() {
   if (Date.now() >= state.nextAt) { state.packs = per(); state.nextAt = Date.now() + INTERVAL; save(); }
@@ -355,7 +355,7 @@ function checkRewards() {
   while (state.step < STEPS.length && state.opened >= STEPS[state.step].at) {
     const s = STEPS[state.step++];
     if (s.free) { state.bonus += s.free; msgs.push(`Geschenk: +${s.free} Gratis-${packWord(s.free)}`); }
-    if (s.per) { state.rate = s.per; msgs.push(`Upgrade: ab der nächsten Runde ${s.per} Packs / 30 Min`); }
+    if (s.per) { state.rate = s.per; msgs.push(`Upgrade: ab der nächsten Runde ${s.per} Packs / 1 Stunde`); }
     if (s.done) {
       const mc = MCARDS[s.level];
       if (mc) { state.owned[mc.id] = (state.owned[mc.id] || 0) + 1; pendingMs = mc; }
@@ -383,7 +383,7 @@ function renderMs() {
   }
   const a = lv.from, b = lv.steps[lv.steps.length - 1].at, pos = x => (x - a) / (b - a) * 100;
   $("#lvl").textContent = "Level " + (L + 1);
-  $("#mst").textContent = `${state.opened} geöffnet · ${per()} ${packWord(per())} / 30 Min`;
+  $("#mst").textContent = `${state.opened} geöffnet · ${per()} ${packWord(per())} / 1 Stunde`;
   $("#track").innerHTML = `<div class="fill" style="width:${Math.min(100, pos(state.opened))}%"></div>` +
     `<div class="node st a on" style="left:0">${L === 0 ? "<span>Start</span>" : ""}</div>` +
     lv.steps.map((s, i) => {
