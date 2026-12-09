@@ -180,7 +180,10 @@ main {
   box-sizing: border-box;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  padding: 24px 0;
+  margin: 0 -16px;
+  padding: 24px 16px;
+  background: #6D23A8;
+  border-radius: 24px 24px 0 0;
 }
 .down{display:block;margin:0 auto;background:none;border:0;color:var(--mute);font:inherit;font-size:14px;font-weight:800;padding:8px 18px}
 .down span{display:inline-block;margin-left:6px;animation:bob 1.6s ease-in-out infinite}
@@ -218,7 +221,6 @@ main {
       <button class="down" id="godown">Markt<span>▾</span></button>
     </div>
     <div class="pg2" id="pg2">
-      <button class="down up" id="goup"><span>▴</span>Packs</button>
       <div class="mtop">
         <button class="mtile" data-p="trade"><b>Trade</b><small>Karten tauschen</small></button>
         <button class="mtile" data-p="new"><b>Neue Karten</b><small>Die neuesten 6</small></button>
@@ -661,7 +663,6 @@ $("#big").onclick = e => {
   $("#modal").classList.remove("on");
 };
 $("#godown").onclick = () => $("#pg2").scrollIntoView({behavior:"smooth", block:"start"});
-$("#goup").onclick = () => document.querySelector("#v-pack .pg1").scrollIntoView({behavior:"smooth", block:"start"});
 renderMarket();
 checkRewards(); renderLib(); tick(); save();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
