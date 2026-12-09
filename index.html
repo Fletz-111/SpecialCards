@@ -129,6 +129,31 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .inp:focus{outline:none;border-color:var(--accent)}
 .rowb{display:flex;gap:10px;align-items:center}
 .note{color:var(--mute);font-size:14px;margin:6px 2px}
+nav button{padding:16px 4px;font-size:15px}
+.mtop{display:flex;gap:10px;margin-bottom:12px}
+.mtile{flex:1;background:var(--bg2);border:2px solid #3d3163;border-radius:18px;padding:14px 10px;color:var(--paper);font:inherit;text-align:center;transition:.2s}
+.mtile b{display:block;font-size:18px;font-weight:900}
+.mtile small{color:var(--mute);font-size:12px;font-weight:700}
+.mtile.on{border-color:var(--accent);background:#352a5e}
+.mpanel{background:var(--bg2);border-radius:18px;padding:14px;margin-bottom:14px;animation:fade .25s}
+.hscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.nitem{flex:0 0 110px;aspect-ratio:2/3.1;scroll-snap-align:start}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 12px}
+.mhead h2{margin:0;font-size:22px;font-weight:900}
+.wallet{display:flex;align-items:center;gap:6px;font-weight:900;font-size:18px;color:var(--accent)}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c8,var(--accent) 50%,#c98a1f);box-shadow:0 0 0 2px #fff3c955}
+.offers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.offer{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ox{font-size:20px;font-weight:900;color:var(--accent)}
+.mpack{position:relative;overflow:hidden;width:100%;aspect-ratio:190/270;border-radius:12px;background:linear-gradient(155deg,#ffd86b,#f0933a 60%,#d9702a);box-shadow:0 8px 16px #0008;display:flex;align-items:center;justify-content:center}
+.mpack::before,.mpack::after{content:"";position:absolute;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,#0003 0 3px,transparent 3px 6px)}
+.mpack::before{top:0}.mpack::after{bottom:0}
+.memb{width:38%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe2a0 45%,#e8892f)}
+.obuy{width:100%;background:var(--accent);color:var(--ink);border:0;border-radius:12px;padding:9px 2px;font:inherit;font-size:13px;font-weight:900;transition:transform .15s}
+.obuy:active{transform:scale(.95)}
+.obuy.no{background:#3d3163;color:var(--mute)}
+.big{position:relative}
+.sellbtn{position:absolute;top:calc(100% + 14px);left:0;right:0;width:100%}
 </style>
 </head>
 <body>
@@ -149,6 +174,18 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
     <div class="bar"><span id="prog"></span><button id="reset" class="btn ghost">Zurücksetzen</button></div>
     <div id="filters" class="filters"></div>
     <div id="grid" class="grid"></div>
+  </section>
+  <section id="v-mkt" class="view">
+    <div class="mtop">
+      <button class="mtile" data-p="trade"><b>Trade</b><small>Karten tauschen</small></button>
+      <button class="mtile" data-p="new"><b>Neue Karten</b><small>Die neuesten 6</small></button>
+    </div>
+    <div id="mp-trade" class="mpanel" hidden>
+      <p class="note">Tauschen kommt bald! Dann kannst du anderen Spielern Karten anbieten und Angebote annehmen, ändern oder ablehnen.</p>
+    </div>
+    <div id="mp-new" class="mpanel" hidden><div class="hscroll" id="newlist"></div></div>
+    <div class="mhead"><h2>Packs</h2><span class="wallet"><i class="coin"></i><b id="coins">0</b></span></div>
+    <div class="offers" id="offers"></div>
   </section>
   <section id="v-acc" class="view">
     <div class="box" id="acc-out">
@@ -172,7 +209,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
     <p class="note" id="acc-msg"></p>
   </section>
 </main>
-<nav><button data-v="pack" class="on">Packs</button><button data-v="lib">Bibliothek</button><button data-v="acc">Konto</button></nav>
+<nav><button data-v="pack" class="on">Packs</button><button data-v="lib">Bibliothek</button><button data-v="mkt">Markt</button><button data-v="acc">Konto</button></nav>
 <div id="flash"></div><div id="toast"></div>
 <div id="modal" class="modal"><div class="big" id="big"></div></div>
 <div id="sum" class="modal"><div class="sumbox"><h2 id="sumt"></h2><div class="grid" id="sumg"></div><button class="btn" id="sumx">Schließen</button></div></div>
@@ -234,7 +271,7 @@ const curLevel = () => STEPS.slice(0, state.step).filter(s => s.done).length;
 const $ = s => document.querySelector(s);
 const tier = c => c.ms ? {cls:"r5", label:"Meilenstein"} : TIERS.find(t => c.chance >= t.min);
 const KEY = "specialcards-v1";
-const fresh = () => ({owned:{}, packs:1, bonus:0, opened:0, step:0, rate:1, nextAt:Date.now() + INTERVAL});
+const fresh = () => ({owned:{}, packs:1, bonus:0, opened:0, step:0, rate:1, coins:0, nextAt:Date.now() + INTERVAL});
 let state = null;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!state) {
@@ -247,7 +284,7 @@ const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
   if (user) { clearTimeout(saveTimer); saveTimer = setTimeout(cloudPush, 1500); }
 };
-state.bonus ??= 0; state.step ??= 0; state.rate ??= 1;
+state.bonus ??= 0; state.step ??= 0; state.rate ??= 1; state.coins ??= 0;
 const total = () => state.packs + state.bonus;
 const per = () => state.rate || 1;
 const packWord = n => n > 1 ? "Packs" : "Pack";
@@ -408,12 +445,6 @@ function renderLib() {
   }).join("") : '<p class="hint">Hier ist noch nichts.</p>';
 }
 $("#filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; renderLib(); } };
-$("#grid").onclick = e => {
-  const it = e.target.closest(".item");
-  if (!it || it.classList.contains("locked")) return;
-  $("#big").innerHTML = cardHTML(ALLCARDS.find(c => c.id == it.dataset.id));
-  $("#modal").classList.add("on");
-};
 $("#modal").onclick = () => $("#modal").classList.remove("on");
 $("#reset").onclick = () => {
   const b = $("#reset");
@@ -453,7 +484,7 @@ async function cloudLoad() {
   if (r.data && r.data.data) {
     state = r.data.data;
     state.owned ??= {}; state.packs ??= 1; state.bonus ??= 0; state.opened ??= 0;
-    state.step ??= 0; state.rate ??= 1; state.nextAt ??= Date.now() + INTERVAL;
+    state.step ??= 0; state.rate ??= 1; state.coins ??= 0; state.nextAt ??= Date.now() + INTERVAL;
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
     checkRewards(); renderLib(); tick();
   } else { await cloudPush(); }
@@ -518,6 +549,50 @@ $("#sug-send").onclick = async () => {
   btn.disabled = false;
 };
 renderAcc();
+/* ===== Markt ===== */
+const COIN = "Cards";
+const OFFERS = [{price:30, n:1}, {price:70, n:3}, {price:100, n:5}, {price:150, n:8}];
+const SELL = {r1:1, r2:3, r3:8, r4:20};
+
+function renderMarket() {
+  $("#coins").textContent = state.coins;
+  $("#offers").innerHTML = OFFERS.map((o, i) =>
+    `<div class="offer"><div class="ox">${o.n}x</div><div class="mpack"><span class="memb"></span></div>
+     <button class="obuy ${state.coins < o.price ? "no" : ""}" data-i="${i}">${o.price} ${COIN}</button></div>`).join("");
+  $("#newlist").innerHTML = CARDS.slice(-6).reverse().map(c => `<div class="nitem">${cardHTML(c, {isNew:true})}</div>`).join("");
+}
+$("#offers").onclick = e => {
+  const b = e.target.closest(".obuy"); if (!b) return;
+  const o = OFFERS[b.dataset.i];
+  if (state.coins < o.price) return toast(`Dir fehlen noch ${o.price - state.coins} ${COIN}.`);
+  state.coins -= o.price; state.bonus += o.n;
+  save(); renderMarket(); tick(); toast(`${o.n} ${packWord(o.n)} gekauft!`);
+};
+document.querySelectorAll(".mtile").forEach(t => t.onclick = () => {
+  const open = !t.classList.contains("on");
+  document.querySelectorAll(".mtile").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll(".mpanel").forEach(p => p.hidden = true);
+  if (open) { t.classList.add("on"); $("#mp-" + t.dataset.p).hidden = false; }
+});
+document.querySelector('nav button[data-v="mkt"]').addEventListener("click", renderMarket);
+
+$("#grid").onclick = e => {
+  const it = e.target.closest(".item");
+  if (!it || it.classList.contains("locked")) return;
+  const c = ALLCARDS.find(c => c.id == it.dataset.id), n = state.owned[c.id] || 0, price = c.ms ? 0 : SELL[tier(c).cls];
+  $("#big").innerHTML = cardHTML(c) + (n > 1 && price ? `<button class="btn sellbtn" data-id="${c.id}">Doppelte verkaufen: +${price} ${COIN}</button>` : "");
+  $("#modal").classList.add("on");
+};
+$("#big").onclick = e => {
+  const b = e.target.closest(".sellbtn"); if (!b) return;
+  e.stopPropagation();
+  const c = ALLCARDS.find(c => c.id == b.dataset.id), price = SELL[tier(c).cls];
+  if ((state.owned[c.id] || 0) < 2) return;
+  state.owned[c.id]--; state.coins += price;
+  save(); renderLib(); renderMarket(); toast(`+${price} ${COIN}`);
+  $("#modal").classList.remove("on");
+};
+renderMarket();
 checkRewards(); renderLib(); tick(); save();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
