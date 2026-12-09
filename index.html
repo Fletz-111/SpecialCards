@@ -212,9 +212,9 @@ const TIERS = [
   {min:0,  cls:"r4", label:"Legendär"}
 ];
 /* Meilensteine: ab "at" geöffneten Packs gibt es "per" Packs je Runde */
-const INTERVAL = 30 * 60 * 1000;   /* Länge einer Runde: 30 Minuten */
+const INTERVAL = 60 * 60 * 1000;   /* Länge einer Runde: 1 Stunde */
 /* Level: "from" = Start der Leiste, "steps" = Geschenke auf der Leiste
-   free:n = n Gratis-Packs | per:n = dauerhaft n Packs / 30 Min | done:true = Level geschafft */
+   free:n = n Gratis-Packs | per:n = dauerhaft n Packs / 1 Stunde | done:true = Level geschafft */
 const LEVELS = [
   {from:0,  steps:[{at:5, free:1}, {at:10, per:2}, {at:15, done:true}]},
   {from:15, steps:[{at:25, free:1}, {at:40, free:2}, {at:50, done:true}]},
