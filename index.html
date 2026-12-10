@@ -224,6 +224,10 @@ main {
 .mini{width:26px;height:26px;border-radius:50%;background:var(--bg2) center/cover;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--accent);flex:none}
 .menu.big{padding:17px 18px;font-size:17px;border-width:1px}
 .menu.big small{display:none}
+.sugbox{background:var(--bg);border:2px solid #3d3163;border-radius:14px;margin:-4px 0 10px;overflow:hidden}
+.sugi{display:flex;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #2a1f4a;padding:10px 12px;color:var(--paper);font:inherit;font-size:15px;text-align:left}
+.sugi:last-child{border-bottom:0}.sugi:active{background:var(--bg2)}
+.sugbox p{margin:0;padding:10px 12px;color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
@@ -248,6 +252,7 @@ main {
         <div id="tr-box" hidden>
           <h3>Neues Angebot</h3>
           <input class="inp" id="tr-to" placeholder="Username des Spielers" autocapitalize="off" autocomplete="off">
+          <div class="sugbox" id="tr-sug" hidden></div>
           <select class="inp" id="tr-give"></select><select class="inp" id="tr-want"></select>
           <button class="btn" id="tr-send">Angebot senden</button>
           <p class="note">Deine angebotene Karte ist reserviert, bis das Angebot beantwortet wurde.</p>
