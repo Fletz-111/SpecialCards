@@ -953,6 +953,47 @@ $("#tr-box").onclick = async e => {
   if (r.error || ["denied", "missing"].includes(r.data)) toast("Hat nicht geklappt.");
   loadTrades();
 };
+/* Spielersuche mit Vorschlägen (auch bei Tippfehlern) */
+let plist = [], plAt = 0;
+async function loadPlayers() {
+  if (plist.length && Date.now() - plAt < 60000) return;
+  const r = await sb.from("profiles").select("user_id,username,avatar_url").limit(500);
+  if (r.error) return;
+  plist = r.data.filter(p => p.user_id !== user.id); plAt = Date.now();
+  plist.forEach(p => { names[p.user_id] = p.username; avs[p.user_id] = p.avatar_url; });
+}
+function lev(a, b) {
+  const m = a.length, n = b.length, d = Array.from({length:m + 1}, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[m][n];
+}
+function match(q, name) {
+  q = q.toLowerCase(); name = name.toLowerCase();
+  if (name.startsWith(q)) return 0;
+  if (name.includes(q)) return 1;
+  if (q.length < 3) return 99;
+  const allow = q.length >= 6 ? 2 : 1;
+  let best = lev(q, name);
+  for (const k of [-1, 0, 1]) best = Math.min(best, lev(q, name.slice(0, Math.max(1, q.length + k))));
+  return best <= allow ? 2 + best : 99;
+}
+$("#tr-to").addEventListener("input", async () => {
+  const q = $("#tr-to").value.trim(), box = $("#tr-sug");
+  if (q.length < 2 || !user) { box.hidden = true; return; }
+  await loadPlayers();
+  if ($("#tr-to").value.trim() !== q) return;
+  const hits = plist.map(p => ({p, s:match(q, p.username)})).filter(x => x.s < 99)
+    .sort((a, b) => a.s - b.s || a.p.username.localeCompare(b.p.username)).slice(0, 5);
+  box.innerHTML = hits.length ? hits.map(x => `<button class="sugi" data-u="${esc(x.p.username)}">${who(x.p.user_id)}</button>`).join("") : (q.length >= 3 ? "<p>Kein Spieler gefunden.</p>" : "");
+  box.hidden = !box.innerHTML;
+});
+$("#tr-sug").addEventListener("pointerdown", e => {
+  const b = e.target.closest(".sugi"); if (!b) return;
+  e.preventDefault(); $("#tr-to").value = b.dataset.u; $("#tr-sug").hidden = true;
+});
+$("#tr-to").addEventListener("blur", () => setTimeout(() => { $("#tr-sug").hidden = true; }, 150));
 document.querySelector(".mtile").addEventListener("click", () => { renderTrades(); loadTrades(); });
 setInterval(() => { if (user && !document.hidden) loadTrades(); }, 30000);
 loadDbCards();
