@@ -776,7 +776,9 @@ async function loadProfile() {
     prof = w.data; err = (w.error && w.error.code !== "23505") ? w.error : null;
   }
   if (!prof) toast("Profil konnte nicht geladen werden: " + (err ? err.message : "unbekannter Fehler"));
-  isMod = !!(await sb.from("moderators").select("user_id").eq("user_id", user.id).maybeSingle()).data;
+    const mm = await sb.from("moderators").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (mm.error) toast("Moderator-Status: " + mm.error.message);
+  isMod = !!mm.data;
   hasReq = !!(await sb.from("mod_requests").select("user_id").eq("user_id", user.id).maybeSingle()).data;
   renderProf();
 }
