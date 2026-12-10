@@ -743,7 +743,7 @@ const RAR = {r1:"Gewöhnlich", r2:"Selten", r3:"Episch", r4:"Legendär"}, L2C = 
 const rarOpts = sel => Object.entries(RAR).map(([k, v]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${v}</option>`).join("");
 const pic2 = (u, n) => `<div class="pic2" ${u ? `style="background-image:url('${u}')"` : ""}>${u ? "" : esc((n || "?")[0].toUpperCase())}</div>`;
 let prof = null, isMod = false, hasReq = false, sugData = {}, trades = [];
-const names = {};
+const names = {}, avs = {};
 $("#about-text").textContent = ABOUT_TEXT;
 
 const DBKEY = "specialcards-dbcards";
