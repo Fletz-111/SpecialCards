@@ -764,37 +764,42 @@ try { setDbCards(JSON.parse(localStorage.getItem(DBKEY)) || []); } catch(e){}
 /* Profil */
 function renderProf() {
   if (!prof) return;
-  $("#pname").textContent = prof.username; names[user.id] = prof.username;
+  $("#pname").textContent = prof.username; names[user.id] = prof.username; avs[user.id] = prof.avatar_url;
   const av = $("#av"); av.style.backgroundImage = prof.avatar_url ? `url('${prof.avatar_url}')` : "";
   av.textContent = prof.avatar_url ? "" : prof.username[0].toUpperCase();
 }
 async function loadProfile() {
   const r = await sb.from("profiles").select("*").eq("user_id", user.id).maybeSingle();
-  prof = r.data;
-  for (let i = 0; i < 3 && !prof; i++) {
+  prof = r.data; let err = r.error;
+  for (let i = 0; i < 3 && !prof && !err; i++) {
     const w = await sb.from("profiles").insert({user_id:user.id, username:"Spieler" + Math.floor(1000 + Math.random() * 9000)}).select().maybeSingle();
-    prof = w.data;
+    prof = w.data; err = (w.error && w.error.code !== "23505") ? w.error : null;
   }
+  if (!prof) toast("Profil konnte nicht geladen werden: " + (err ? err.message : "unbekannter Fehler"));
   isMod = !!(await sb.from("moderators").select("user_id").eq("user_id", user.id).maybeSingle()).data;
   hasReq = !!(await sb.from("mod_requests").select("user_id").eq("user_id", user.id).maybeSingle()).data;
   renderProf();
 }
-$("#pedit").onclick = () => { if (!prof) return; $("#pf-name").value = prof.username; $("#pform").hidden = !$("#pform").hidden; };
+$("#pedit").onclick = async () => {
+  if (!prof) await loadProfile();
+  $("#pf-name").value = prof ? prof.username : "";
+  $("#pform").hidden = !$("#pform").hidden;
+};
 $("#pf-x").onclick = () => { $("#pform").hidden = true; };
 $("#pf-save").onclick = async () => {
   const name = $("#pf-name").value.trim();
-  if (!/^[A-Za-z0-9_.-]{3,20}$/.test(name)) return accMsg("Username: 3 bis 20 Zeichen (Buchstaben, Zahlen, _ . -).");
+  if (!/^[A-Za-z0-9_.-]{3,20}$/.test(name)) return toast("Username: 3 bis 20 Zeichen, nur Buchstaben, Zahlen, _ . - (keine Leerzeichen).");
   try {
-    let url = prof.avatar_url; const f = $("#pf-file").files[0];
+    let url = prof ? prof.avatar_url : null; const f = $("#pf-file").files[0];
     if (f) {
       const p = `${user.id}/avatar.jpg`, u = await sb.storage.from("avatars").upload(p, await shrink(f, 256), {contentType:"image/jpeg", upsert:true});
       if (u.error) throw u.error;
       url = sb.storage.from("avatars").getPublicUrl(p).data.publicUrl + "?v=" + Date.now();
     }
-    const r = await sb.from("profiles").update({username:name, avatar_url:url}).eq("user_id", user.id).select().maybeSingle();
+    const r = await sb.from("profiles").upsert({user_id:user.id, username:name, avatar_url:url}).select().maybeSingle();
     if (r.error) throw r.error;
-    prof = r.data; renderProf(); $("#pform").hidden = true; $("#pf-file").value = ""; accMsg("");
-  } catch(e) { accMsg(e.code === "23505" ? "Dieser Username ist schon vergeben." : "Speichern fehlgeschlagen."); }
+    prof = r.data; renderProf(); $("#pform").hidden = true; $("#pf-file").value = ""; toast("Profil gespeichert!");
+  } catch(e) { toast(e.code === "23505" ? "Dieser Username ist schon vergeben." : "Speichern fehlgeschlagen: " + (e.message || e)); }
 };
 
 /* Konto-Menü */
