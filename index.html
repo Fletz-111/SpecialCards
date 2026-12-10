@@ -831,9 +831,10 @@ async function loadMine() {
 /* Moderator */
 async function nameOf(ids) {
   const need = ids.filter(i => !names[i]); if (!need.length) return;
-  const r = await sb.from("profiles").select("user_id,username").in("user_id", need);
-  (r.data || []).forEach(p => names[p.user_id] = p.username);
+  const r = await sb.from("profiles").select("user_id,username,avatar_url").in("user_id", need);
+  (r.data || []).forEach(p => { names[p.user_id] = p.username; avs[p.user_id] = p.avatar_url; });
 }
+const who = i => `<span class="who"><span class="mini" style="${avs[i] ? `background-image:url('${avs[i]}')` : ""}">${avs[i] ? "" : esc((names[i] || "?")[0].toUpperCase())}</span>${esc(names[i] || "?")}</span>`;
 async function putCard(blob) {
   const p = `${Date.now()}-${Math.floor(Math.random() * 1e4)}.jpg`;
   const u = await sb.storage.from("cards").upload(p, blob, {contentType:"image/jpeg"}); if (u.error) throw u.error;
