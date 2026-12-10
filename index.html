@@ -917,7 +917,7 @@ function renderTrades() {
   $("#tr-off").hidden = !!user; $("#tr-box").hidden = !user;
   if (!user) return;
   fillSel();
-  const me = user.id, nm = who,, st = {pending:"Offen", accepted:"Angenommen", declined:"Abgelehnt", cancelled:"Zurückgezogen"};
+  const me = user.id, nm = who, st = {pending:"Offen", accepted:"Angenommen", declined:"Abgelehnt", cancelled:"Zurückgezogen"};
   const inc = trades.filter(t => t.to_user === me && t.status === "pending");
   $("#tr-badge").hidden = !inc.length; $("#tr-badge").textContent = inc.length;
   $("#tr-in").innerHTML = inc.length ? inc.map(t => `<div class="trow"><div>${nm(t.from_user)} bietet <b>${cname(t.give_card)}</b> für deine <b>${cname(t.want_card)}</b></div><div class="rowb"><button class="btn" data-act="accept" data-id="${t.id}">Annehmen</button><button class="btn ghost" data-act="decline" data-id="${t.id}">Ablehnen</button></div></div>`).join("") : '<p class="note">Keine neuen Angebote.</p>';
