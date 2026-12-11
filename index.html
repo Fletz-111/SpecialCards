@@ -240,6 +240,8 @@ main {
 .catrow .none{color:var(--mute);font-size:14px;margin:12px 2px}
 .editing .item{outline:2px dashed #ffffff66;outline-offset:2px;border-radius:16px}
 .filters button.tgt{background:#2ec4a6;color:#05392d;font-weight:900}
+.item{position:relative}
+.iedit{position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-radius:50%;border:0;background:var(--accent);color:var(--ink);font-size:15px;font-weight:900;z-index:4;box-shadow:0 2px 6px #0007}
 </style>
 </head>
 <body>
@@ -355,6 +357,15 @@ main {
 <div id="flash"></div><div id="toast"></div>
 <div id="modal" class="modal"><div class="big" id="big"></div></div>
 <div id="sum" class="modal"><div class="sumbox"><h2 id="sumt"></h2><div class="grid" id="sumg"></div><button class="btn" id="sumx">Schließen</button></div></div>
+
+<div id="ec" class="modal"><div class="sumbox">
+  <h2>Karte bearbeiten</h2>
+  <input class="inp" id="ec-name" maxlength="60" placeholder="Name">
+  <select class="inp" id="ec-rar"></select>
+  <label class="note">Neues Bild (optional, ersetzt das alte)</label>
+  <input class="inp" id="ec-file" type="file" accept="image/*">
+  <div class="rowb" style="flex-wrap:wrap;justify-content:center"><button class="btn" id="ec-save">Speichern</button><button class="btn ghost" id="ec-x">Abbrechen</button><button class="btn ghost" id="ec-del" style="color:#ff8a8a;border-color:#ff8a8a">Löschen</button></div>
+</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
 <script>
@@ -747,6 +758,7 @@ function openCard(id) {
   $("#modal").classList.add("on");
 }
 $("#grid").onclick = e => {
+  const ed = e.target.closest("[data-e]"); if (ed) return openEdit(+ed.dataset.e);
   const a = e.target.closest("[data-a]"); if (a) return catAction(a);
   const it = e.target.closest(".item"); if (!it) return;
   if (editMode) return assignCard(+it.dataset.id);
@@ -774,9 +786,13 @@ const names = {}, avs = {};
 $("#about-text").textContent = ABOUT_TEXT;
 
 const DBKEY = "specialcards-dbcards";
+const BASE = CARDS.map(c => ({...c}));   /* Original-Karten aus dem Code */
+const dbCard = r => ({id:r.id, name:r.name, cls:r.rarity, chance:r.weight ?? TIERS.find(t => t.cls === r.rarity).w, img:r.img_url || "", db:true});
 function setDbCards(list) {
-  for (let i = CARDS.length - 1; i >= 0; i--) if (CARDS[i].db) CARDS.splice(i, 1);
-  list.forEach(c => CARDS.push({id:c.id, name:c.name, cls:c.rarity, chance:TIERS.find(t => t.cls === c.rarity).w, img:c.img_url || "", db:true}));
+  const row = Object.fromEntries(list.map(r => [r.id, r]));
+  CARDS.length = 0;
+  BASE.forEach(b => { const r = row[b.id]; if (!r) CARDS.push({...b}); else if (!r.deleted) CARDS.push(dbCard(r)); });
+  list.forEach(r => { if (!r.deleted && !BASE.some(b => b.id === r.id)) CARDS.push(dbCard(r)); });
   ALLCARDS.length = 0; ALLCARDS.push(...CARDS, ...MCARDS);
 }
 async function loadDbCards() {
@@ -1049,7 +1065,7 @@ function qmatch(q, name) {
 }
 /* erst gesammelte, dann fehlende; jeweils neu nach alt */
 const order = list => [...list].sort((a, b) => (!!state.owned[b.id] - !!state.owned[a.id]) || b.id - a.id);
-const itemHTML = c => { const n = state.owned[c.id] || 0; return `<div class="item ${n || editMode ? "" : "locked"}" data-id="${c.id}">${cardHTML(c, {count:n})}</div>`; };
+const itemHTML = c => { const n = state.owned[c.id] || 0; return `<div class="item ${n || editMode ? "" : "locked"}" data-id="${c.id}">${cardHTML(c, {count:n})}${editMode && !c.ms ? `<button class="iedit" data-e="${c.id}">✎</button>` : ""}</div>`; };
 function sectionHTML(title, list, cat) {
   if (!list.length && !editMode) return "";
   const have = list.filter(c => state.owned[c.id]).length;
@@ -1118,6 +1134,34 @@ async function catAction(b) {
   cacheCats(); renderLib();
 }
 loadCats();
+/* ===== Karten bearbeiten und löschen (Moderator, im Sortier-Modus) ===== */
+let ecId = null;
+const cardRow = (c, o) => ({id:c.id, name:c.name, rarity:c.cls, img_url:c.img || null, weight:BASE.some(b => b.id === c.id) ? c.chance : null, ...o});
+function openEdit(id) {
+  const c = ALLCARDS.find(x => x.id === id); if (!c || !isMod) return;
+  ecId = id; $("#ec-name").value = c.name; $("#ec-rar").innerHTML = rarOpts(c.cls); $("#ec-file").value = "";
+  $("#ec").classList.add("on");
+}
+$("#ec-x").onclick = () => $("#ec").classList.remove("on");
+$("#ec").onclick = e => { if (e.target === $("#ec")) $("#ec").classList.remove("on"); };
+$("#ec-save").onclick = async () => {
+  const c = ALLCARDS.find(x => x.id === ecId), name = $("#ec-name").value.trim();
+  if (!c) return; if (!name) return toast("Bitte einen Namen eintragen.");
+  const rar = $("#ec-rar").value, f = $("#ec-file").files[0];
+  try {
+    const url = f ? await putCard(await shrink(f)) : (c.img || null);
+    const r = await sb.from("cards").upsert({...cardRow(c), name, rarity:rar, img_url:url, weight:rar === c.cls ? cardRow(c).weight : null, deleted:false});
+    if (r.error) throw r.error;
+    $("#ec").classList.remove("on"); toast("Gespeichert!"); loadDbCards();
+  } catch(e) { toast("Hat nicht geklappt: " + (e.message || e)); }
+};
+$("#ec-del").onclick = async () => {
+  const c = ALLCARDS.find(x => x.id === ecId); if (!c) return;
+  if (!confirm(`Karte „${c.name}“ für alle Spieler löschen?`)) return;
+  const r = await sb.from("cards").upsert(cardRow(c, {deleted:true}));
+  if (r.error) return toast("Hat nicht geklappt: " + r.error.message);
+  $("#ec").classList.remove("on"); toast("Karte gelöscht."); loadDbCards();
+};
 renderMarket();
 checkRewards(); renderLib(); tick(); save();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
