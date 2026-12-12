@@ -367,6 +367,17 @@ nav .badge{top:6px;right:calc(50% - 30px)}
 .loot{text-align:center;font-size:26px;font-weight:900;color:var(--accent);min-height:36px}.loot.pop{animation:slam .5s cubic-bezier(.2,1.5,.4,1)}
 #bv-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:12}
 .cf{position:absolute;top:-14px;width:8px;height:14px;animation:cfall linear forwards}@keyframes cfall{to{transform:translateY(115vh) rotate(var(--r))}}
+.modal.top{z-index:14}
+.hlp{text-align:left}.hlp h2{text-align:center}
+.hsec{background:var(--bg2);border-radius:14px;padding:12px;margin-bottom:8px}.hsec b{display:block;margin-bottom:4px;color:var(--accent)}.hsec p{margin:0;font-size:14px;line-height:1.4}
+.bt-slot{position:relative}.bt-slot .badge{top:-22px;right:calc(50% - 40px);z-index:8}
+.waitbox{margin:auto;text-align:center}.wsw{font-size:84px;animation:wsw 1.2s ease-in-out infinite}@keyframes wsw{50%{transform:rotate(14deg) scale(1.15)}}
+.waitbox h2{font-size:22px;font-weight:900;margin:10px 0}
+.coach{position:absolute;left:12px;right:12px;top:52px;z-index:10;background:#2a1f4a;border:2px solid var(--accent);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px #000a;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+.coach p{margin:0 0 8px;font-size:15px;line-height:1.35}.coach .btn{display:block;margin-left:auto;padding:8px 18px;font-size:14px}
+.hc.rec{animation:recp 1s ease-in-out infinite;position:relative;z-index:2}.hc.dim{opacity:.3;pointer-events:none}
+@keyframes recp{50%{transform:translateY(-8px);filter:drop-shadow(0 0 14px #ffd86b)}}
+#ar-claim{align-self:center;font-size:14px;color:var(--accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -500,7 +511,7 @@ nav .badge{top:6px;right:calc(50% - 30px)}
     <p class="note" id="acc-msg"></p>
   </section>
 </main>
-<nav><button data-v="pack" class="on">Packs</button><button data-v="lib">Bibliothek</button><span class="bt-slot"><button id="bt-btn" aria-label="Battle"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e6"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#aeb9c9"/></linearGradient></defs><g transform="rotate(45 32 32)"><g><path d="M32 5L36 11V37H28V11Z" fill="url(#bl)" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"/><path d="M32 10V35" stroke="#aeb9c9" stroke-width="1.2"/><rect x="21" y="37" width="22" height="5" rx="2.5" fill="#7a3f17" stroke="#2b2140" stroke-width="2"/><rect x="29.5" y="42" width="5" height="10" rx="1.5" fill="#a85a1c" stroke="#2b2140" stroke-width="2"/><circle cx="32" cy="55" r="3.5" fill="#7a3f17" stroke="#2b2140" stroke-width="2"/></g></g><g transform="rotate(-45 32 32)"><g><path d="M32 5L36 11V37H28V11Z" fill="url(#bl)" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"/><path d="M32 10V35" stroke="#aeb9c9" stroke-width="1.2"/><rect x="21" y="37" width="22" height="5" rx="2.5" fill="#7a3f17" stroke="#2b2140" stroke-width="2"/><rect x="29.5" y="42" width="5" height="10" rx="1.5" fill="#a85a1c" stroke="#2b2140" stroke-width="2"/><circle cx="32" cy="55" r="3.5" fill="#7a3f17" stroke="#2b2140" stroke-width="2"/></g></g></svg></button></span><button data-v="fr">Freunde<i id="fr-badge" class="badge" hidden></i></button><button data-v="acc">Konto</button></nav>
+<nav><button data-v="pack" class="on">Packs</button><button data-v="lib">Bibliothek</button><span class="bt-slot"><i id="bt-badge" class="badge" hidden></i><button id="bt-btn" aria-label="Battle"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e6"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#aeb9c9"/></linearGradient></defs><g transform="rotate(45 32 32)"><g><path d="M32 5L36 11V37H28V11Z" fill="url(#bl)" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"/><path d="M32 10V35" stroke="#aeb9c9" stroke-width="1.2"/><rect x="21" y="37" width="22" height="5" rx="2.5" fill="#7a3f17" stroke="#2b2140" stroke-width="2"/><rect x="29.5" y="42" width="5" height="10" rx="1.5" fill="#a85a1c" stroke="#2b2140" stroke-width="2"/><circle cx="32" cy="55" r="3.5" fill="#7a3f17" stroke="#2b2140" stroke-width="2"/></g></g><g transform="rotate(-45 32 32)"><g><path d="M32 5L36 11V37H28V11Z" fill="url(#bl)" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"/><path d="M32 10V35" stroke="#aeb9c9" stroke-width="1.2"/><rect x="21" y="37" width="22" height="5" rx="2.5" fill="#7a3f17" stroke="#2b2140" stroke-width="2"/><rect x="29.5" y="42" width="5" height="10" rx="1.5" fill="#a85a1c" stroke="#2b2140" stroke-width="2"/><circle cx="32" cy="55" r="3.5" fill="#7a3f17" stroke="#2b2140" stroke-width="2"/></g></g></svg></button></span><button data-v="fr">Freunde<i id="fr-badge" class="badge" hidden></i></button><button data-v="acc">Konto</button></nav>
 <div id="flash"></div><div id="toast"></div>
 <div id="modal" class="modal"><div class="big" id="big"></div></div>
 <div id="sum" class="modal"><div class="sumbox"><h2 id="sumt"></h2><div class="grid" id="sumg"></div><button class="btn" id="sumx">Schließen</button></div></div>
@@ -520,8 +531,8 @@ nav .badge{top:6px;right:calc(50% - 30px)}
   <div class="rowb" style="justify-content:center;flex-wrap:wrap"><button class="btn" id="pv-chat">Chat</button><button class="btn ghost" id="pv-trade">⇄ Tauschen</button><button class="btn ghost" id="pv-x">Schließen</button></div>
 </div></div>
 <div id="bt" class="modal"><div class="sumbox">
-  <h2>Battle</h2>
-  <button class="bopt" data-m="friends"><b>Gegen Freunde</b><small>Kommt bald</small></button>
+  <h2>Battle <button class="btn ghost icon" id="bt-help">?</button></h2>
+  <button class="bopt" data-m="friends"><b>Gegen Freunde</b><small>Online duellieren</small></button>
   <button class="bopt" data-m="cpu"><b>Gegen Computer</b><small>Jetzt kämpfen!</small></button>
   <p id="bt-msg"></p>
   <button class="btn ghost" id="bt-x">Schließen</button>
@@ -541,10 +552,28 @@ nav .badge{top:6px;right:calc(50% - 30px)}
   <div class="rowb" style="flex-wrap:wrap;justify-content:center"><button class="btn" id="ec-save">Speichern</button><button class="btn ghost" id="ec-x">Abbrechen</button><button class="btn ghost" id="ec-del" style="color:#ff8a8a;border-color:#ff8a8a">Löschen</button></div>
 </div></div>
 
+<div id="dl" class="modal top"><div class="sumbox">
+  <h2>⚔ Gegen Freunde</h2>
+  <div id="dl-inv"></div>
+  <h3 class="sech">Freund herausfordern</h3>
+  <div id="dl-list"></div>
+  <p class="note">Ihr müsst beide gleichzeitig online sein. Für ein Duell nutzt du das Team aus deiner Arena.</p>
+  <button class="btn ghost" id="dl-x">Schließen</button>
+</div></div>
+<div id="hp" class="modal top"><div class="sumbox hlp">
+  <h2>So funktioniert die Arena</h2>
+  <div class="hsec"><b>🎯 Ziel</b><p>Ein Kampf hat bis zu 3 Runden. In jeder Runde schickst du eine deiner 3 Karten los. Wer 2 Runden gewinnt, siegt.</p></div>
+  <div class="hsec"><b>🔥💧🌿 Typen</b><p>🔥 schlägt 🌿, 🌿 schlägt 💧, 💧 schlägt 🔥. Mit Vorteil ist die Stärke ×1.3, mit Nachteil ×0.8. Der Typ steht oben links auf der Karte.</p></div>
+  <div class="hsec"><b>💪 Stärke</b><p>Die Zahl unten rechts. Seltene Karten sind stärker. Dazu kommt ein kleiner Zufall (±10 %) und mit 12 % Chance ein Kritischer Treffer (×1.6).</p></div>
+  <div class="hsec"><b>🤖 Gegen den Computer</b><p>Du siehst das Gegnerteam, aber nicht die Reihenfolge. Vor jeder Runde zeigt die verdeckte Gegnerkarte ihren Typ – wähle die passende Karte! Jede Stufe ist etwas schwerer, alle 5 Stufen wartet ein Boss.</p></div>
+  <div class="hsec"><b>⚔ Gegen Freunde (online)</b><p>Ihr müsst gleichzeitig online sein. Beide wählen geheim und gleichzeitig, dann werden die Karten aufgedeckt. Pro Runde habt ihr 25 Sekunden. Reagiert jemand 45 Sekunden nicht, kannst du den Sieg beanspruchen. Es gibt XP (höchstens 240 pro Tag), aber keine Coins.</p></div>
+  <div class="hsec"><b>🏆 Belohnungen</b><p>Siege bringen XP, Coins und eine Beutetruhe. Mit XP steigst du im Kampf-Level auf: Jedes Level macht deine Karten 1,5 % stärker und schenkt dir ein Gratis-Pack. Coins aus Kämpfen sind auf 150 pro Tag begrenzt.</p></div>
+  <div class="rowb" style="justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="hp-tut">Tutorial nochmal spielen</button><button class="btn" id="hp-x">Verstanden</button></div>
+</div></div>
 <div id="bv" hidden>
   <div id="bv-bg"></div>
   <section class="bs on" id="bs-lobby">
-    <div class="bbar"><button class="btn ghost" id="bv-x">‹ Zurück</button><b>Arena</b><button class="btn ghost" id="bv-snd">🔊</button></div>
+    <div class="bbar"><button class="btn ghost" id="bv-x">‹ Zurück</button><b>Arena</b><span class="rowb"><button class="btn ghost" id="bv-help">?</button><button class="btn ghost" id="bv-snd">🔊</button></span></div>
     <div class="blevel"><div class="rl"><b id="bl-lv"></b><small id="bl-xp"></small></div><div class="pbar"><i id="bl-bar"></i></div></div>
     <div class="bstage" id="bl-stage"></div>
     <p class="note c">Dein Gegner (die Reihenfolge ist geheim)</p>
@@ -561,12 +590,17 @@ nav .badge{top:6px;right:calc(50% - 30px)}
     <div class="pkgrid" id="pk-grid"></div>
     <button class="btn" id="pk-ok">Fertig</button>
   </section>
+  <section class="bs" id="bs-wait">
+    <div class="waitbox"><div class="wsw">⚔</div><h2 id="wt-title">Warte auf Antwort …</h2><p class="note c">Dein Freund muss die Einladung annehmen.</p><button class="btn ghost" id="wt-x">Abbrechen</button></div>
+  </section>
   <section class="bs" id="bs-arena">
     <div class="abar"><span id="ar-title"></span><div class="score"><b id="sc-me">0</b><i>:</i><b id="sc-op">0</b></div><button class="btn ghost" id="ar-quit">Aufgeben</button></div>
     <div class="aopp" id="ar-opp"></div>
     <div class="arena" id="arena"><div class="aslot" id="sl-o"></div><div id="ar-ring"></div><div class="aslot" id="sl-p"></div></div>
     <p class="note c" id="ar-hint"></p>
+    <button class="btn ghost" id="ar-claim" hidden>Gegner reagiert nicht – Sieg beanspruchen</button>
     <div class="ahand" id="ar-hand"></div>
+    <div class="coach" id="coach" hidden><p id="co-t"></p><button class="btn" id="co-ok">Weiter</button></div>
     <div class="intro" id="ar-intro"></div>
   </section>
   <section class="bs" id="bs-res">
@@ -575,6 +609,7 @@ nav .badge{top:6px;right:calc(50% - 30px)}
     <div class="rrow"><div class="rbox"><b id="rs-coins">+0</b><small>Coins</small></div><div class="rbox"><b id="rs-stage"></b><small>nächste Stufe</small></div><div class="rbox"><b id="rs-streak"></b><small>Serie</small></div></div>
     <div class="chest" id="rs-chest" hidden><div class="rays"></div><svg viewBox="0 0 120 100"><defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a45"/><stop offset="1" stop-color="#9a5524"/></linearGradient></defs><rect x="10" y="44" width="100" height="46" rx="6" fill="url(#chg)" stroke="#5a2a0c" stroke-width="4"/><g class="lid"><path d="M10 40Q10 10 60 10Q110 10 110 40Z" fill="url(#chg)" stroke="#5a2a0c" stroke-width="4"/><rect x="8" y="36" width="104" height="8" fill="#ffcf5c" stroke="#5a2a0c" stroke-width="3"/></g><rect x="52" y="38" width="16" height="22" rx="3" fill="#ffd86b" stroke="#5a2a0c" stroke-width="3"/></svg><small>Tippe zum Öffnen!</small></div>
     <div class="loot" id="rs-loot"></div>
+    <p class="note c" id="rs-tip"></p>
     <button class="btn bgo" id="rs-again">Nochmal kämpfen</button><button class="btn ghost" id="rs-back">Zur Arena</button>
   </section>
   <div id="bv-fx"></div>
@@ -875,8 +910,8 @@ async function cloudLoad() {
 let lastUid = null;
 async function setUser(u) {
   user = u; renderAcc();
-  if (u && u.id !== lastUid) { lastUid = u.id; await cloudLoad(); await loadProfile(); loadTrades(); loadFriends(); pushStats(); }
-  if (!u) { lastUid = null; prof = null; isMod = false; hasReq = false; trades = []; fr = []; unread = {}; closeChat(); renderLib(); renderFriends(); }
+  if (u && u.id !== lastUid) { lastUid = u.id; await cloudLoad(); await loadProfile(); loadTrades(); loadFriends(); pushStats(); duelStart(); }
+  if (!u) { lastUid = null; prof = null; isMod = false; hasReq = false; trades = []; fr = []; unread = {}; duelStop(); closeChat(); renderLib(); renderFriends(); }
 }
 if (sb) sb.auth.onAuthStateChange((ev, session) => setTimeout(() => setUser(session ? session.user : null), 0));
 
@@ -1378,8 +1413,9 @@ $("#ec-del").onclick = async () => {
 $("#bt-btn").onclick = () => { $("#bt-msg").textContent = ""; $("#bt").classList.add("on"); };
 $("#bt").onclick = e => {
   const o = e.target.closest(".bopt");
+  if (e.target.closest("#bt-help")) return openHelp();
   if (o && o.dataset.m === "cpu") return openArena();
-  if (o) { const m = $("#bt-msg"); m.textContent = "Kommt bald!"; m.classList.remove("pop"); void m.offsetWidth; m.classList.add("pop"); return; }
+  if (o && o.dataset.m === "friends") return openDl();
   if (e.target.closest("#bt-x") || e.target === $("#bt")) $("#bt").classList.remove("on");
 };
 
@@ -1408,7 +1444,7 @@ function renderFriends() {
   $("#fr-req").innerHTML =
     (inc.length ? '<h3 class="sech">Anfragen</h3>' + inc.map(f => `<div class="trow"><div>${who(f.from_user)} möchte dein Freund sein</div><div class="rowb"><button class="btn" data-fa="ok" data-id="${f.id}">Annehmen</button><button class="btn ghost" data-fa="no" data-id="${f.id}">Ablehnen</button></div></div>`).join("") : "") +
     (out.length ? '<h3 class="sech">Gesendet</h3>' + out.map(f => `<div class="trow"><div>Anfrage an ${who(f.to_user)}</div><div><button class="btn ghost" data-fa="no" data-id="${f.id}">Zurückziehen</button></div></div>`).join("") : "");
-  $("#fr-list").innerHTML = acc.length ? acc.map(f => { const o = other(f); return `<div class="frow"><button class="fmain" data-prof="${o}">${who(o)}</button><button class="btn ghost chatb" data-chat="${o}" title="Chat">💬${unread[o] ? `<i class="badge2">${unread[o]}</i>` : ""}</button><button class="btn ghost" data-trade="${o}" title="Tauschen">⇄</button></div>`; }).join("") : '<p class="note">Noch keine Freunde. Sende oben eine Anfrage.</p>';
+  $("#fr-list").innerHTML = acc.length ? acc.map(f => { const o = other(f); return `<div class="frow"><button class="fmain" data-prof="${o}">${who(o)}</button><button class="btn ghost chatb" data-chat="${o}" title="Chat">💬${unread[o] ? `<i class="badge2">${unread[o]}</i>` : ""}</button><button class="btn ghost" data-trade="${o}" title="Tauschen">⇄</button><button class="btn ghost" data-duel="${o}" title="Duell">⚔</button></div>`; }).join("") : '<p class="note">Noch keine Freunde. Sende oben eine Anfrage.</p>';
 }
 async function answerFr(id, act) {
   const r = act === "ok" ? await sb.from("friendships").update({status:"accepted"}).eq("id", id) : await sb.from("friendships").delete().eq("id", id);
@@ -1416,7 +1452,8 @@ async function answerFr(id, act) {
   loadFriends();
 }
 $("#v-fr").addEventListener("click", e => {
-  const t = e.target.closest("[data-fa],[data-chat],[data-trade],[data-prof]"); if (!t) return;
+  const t = e.target.closest("[data-fa],[data-chat],[data-trade],[data-prof],[data-duel]"); if (!t) return;
+  if (t.dataset.duel) return duelInvite(t.dataset.duel);
   if (t.dataset.prof) return openProf(t.dataset.prof);
   if (t.dataset.fa) return answerFr(+t.dataset.id, t.dataset.fa);
   if (t.dataset.chat) return openChat(t.dataset.chat);
@@ -1540,7 +1577,7 @@ $("#sa-go").onclick = () => {
 };
 
 /* ===== ARENA: Kampf gegen den Computer ===== */
-const BT = {dayCap:150, dayFightCap:40};   /* maximal Coins und Kämpfe pro Tag */
+const BT = {dayCap:150};   /* maximal so viele Coins pro Tag aus Kämpfen (Rest wird zu XP) */
 const TYPES = [{k:"fire", e:"🔥", beats:"grass"}, {k:"water", e:"💧", beats:"fire"}, {k:"grass", e:"🌿", beats:"water"}];
 const btype = c => TYPES[c.id % 3];
 const BASEP = {r1:40, r2:58, r3:80, r4:108};
@@ -1550,16 +1587,11 @@ const lvlNeed = L => 60 + 20 * L * L;   /* XP bis zum nächsten Level */
 const lvMul = () => Math.min(1.5, 1 + 0.015 * (lvlInfo(state.xp).L - 1));   /* +1,5 % Stärke pro Kampf-Level */
 const ppow = c => Math.round(bpow(c) * lvMul());
 function lvlInfo(xp) { let L = 1, r = xp || 0; while (r >= lvlNeed(L)) { r -= lvlNeed(L); L++; } return {L, rest:r, need:lvlNeed(L)}; }
-function bInit() { state.xp ??= 0; state.bstage ??= 1; state.bstreak ??= 0; state.bloss ??= 0; state.team ??= []; state.bwins ??= 0; state.bday ??= ""; state.bcoins ??= 0; state.bfights ??= 0; }
+function bInit() { state.xp ??= 0; state.bstage ??= 1; state.bstreak ??= 0; state.bloss ??= 0; state.team ??= []; state.bwins ??= 0; state.bday ??= ""; state.bcoins ??= 0; }
 let bSpeed = 1;
 const bsleep = ms => new Promise(r => setTimeout(r, ms * bSpeed));
 const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
-function resetDayBattleState() {
-  bInit();
-  if (state.bday !== dayKey()) { state.bday = dayKey(); state.bcoins = 0; state.bfights = 0; }
-}
-function dayCoins() { resetDayBattleState(); return state.bcoins; }
-function dayFights() { resetDayBattleState(); return state.bfights; }
+function dayCoins() { bInit(); if (state.bday !== dayKey()) { state.bday = dayKey(); state.bcoins = 0; } return state.bcoins; }
 function giveCoins(n) { const g = Math.min(n, Math.max(0, BT.dayCap - dayCoins())); state.bcoins += g; state.coins += g; return g; }
 const B = {opp:[], team:[], order:[], used:[], me:0, op:0, round:0, busy:false, done:false};
 
@@ -1597,8 +1629,9 @@ function fixTeam() {
   autoTeam().forEach(id => { if (t.length < 3 && !t.includes(id)) t.push(id); });
   return (state.team = t.slice(0, 3));
 }
-function newOpp() {
-  bInit(); const s = state.bstage, boss = s % 5 === 0;
+function newOpp(tut) {
+  bInit(); tut = !!tut && bOwned().length >= 3;
+  const s = state.bstage, boss = !tut && s % 5 === 0;
   const scale = (0.8 + 0.045 * Math.min(s, 40)) * (1 - 0.07 * Math.min(state.bloss, 3));
   const pool = [...CARDS].sort(() => Math.random() - .5);
   let list = pool.slice(0, 3);
@@ -1606,32 +1639,29 @@ function newOpp() {
     const top = [...CARDS].sort((a, b) => bpow(b) - bpow(a)).slice(0, 4);
     list = [...new Set([top[Math.floor(Math.random() * top.length)], ...list])].slice(0, 3);
   }
-  B.opp = list.map((c, i) => ({c, type:btype(c), pow:Math.round(bpow(c) * scale * (boss && i === 0 ? 1.3 : 1)), boss:boss && i === 0}));
-  B.stage = s; B.boss = boss;
+  const tmin = tut ? Math.min(...fixTeam().map(id => ppow(CARDS.find(c => c.id === id)))) : 0;
+  B.opp = list.map((c, i) => ({c, type:btype(c), pow:tut ? Math.max(10, Math.round(tmin * 0.4)) : Math.round(bpow(c) * scale * (boss && i === 0 ? 1.3 : 1)), boss:boss && i === 0}));
+  B.stage = s; B.boss = boss; B.tut = tut;
 }
 const bm = (c, pow, ty, extra = "") => `<div class="bm ${extra}"><div class="bmc">${cardHTML(c)}</div><span class="bty">${ty.e}</span><span class="bpw">${pow}</span></div>`;
 const bigCard = m => `<div class="bc ${m.boss ? "bossc" : ""}">${cardHTML(m.c)}<span class="bty">${m.type.e}</span><span class="bpw">${m.pow}</span></div>`;
 function bShow(n) { document.querySelectorAll("#bv .bs").forEach(x => x.classList.toggle("on", x.id === "bs-" + n)); }
 
 function renderLobby() {
-  bInit(); const li = lvlInfo(state.xp), team = fixTeam(), s = state.bstage, boss = s % 5 === 0;
+  bInit(); const li = lvlInfo(state.xp), team = fixTeam(), s = state.bstage, ok = bOwned().length >= 3, tut = !state.btut && ok, boss = !tut && s % 5 === 0;
   $("#bl-lv").textContent = "Kampf-Level " + li.L; $("#bl-xp").textContent = `${li.rest} / ${li.need} XP`; $("#bl-bar").style.width = li.rest / li.need * 100 + "%";
-  $("#bl-stage").innerHTML = (boss ? '<span class="boss">👑 BOSS</span> · ' : "") + "Stufe " + s + (state.bstreak ? ` <span class="flame">🔥 ×${state.bstreak}</span>` : "");
+  $("#bl-stage").innerHTML = tut ? '<span style="color:var(--accent)">📘 TUTORIAL</span>' : (boss ? '<span class="boss">👑 BOSS</span> · ' : "") + "Stufe " + s + (state.bstreak ? ` <span class="flame">🔥 ×${state.bstreak}</span>` : "");
   $("#bl-stage").classList.toggle("isboss", boss);
   $("#bl-opp").innerHTML = B.opp.map(o => bm(o.c, o.pow, o.type, o.boss ? "bossc" : "")).join("");
   $("#bl-team").innerHTML = [0, 1, 2].map(i => { const c = CARDS.find(c => c.id === team[i]); return c ? `<div data-slot="${i}">${bm(c, ppow(c), btype(c))}</div>` : `<div class="bm empty" data-slot="${i}">+</div>`; }).join("");
-  const ok = bOwned().length >= 3;
-  const fightsLeft = Math.max(0, BT.dayFightCap - dayFights());
-  $("#bl-go").disabled = !ok || fightsLeft === 0;
-  $("#bl-info").textContent = !ok ? "Du brauchst mindestens 3 verschiedene Karten. Öffne erst ein paar Packs!" :
-    fightsLeft === 0 ? `Tageslimit erreicht: ${BT.dayFightCap} von ${BT.dayFightCap} Kämpfen gespielt.` :
-    `Level-Bonus: +${Math.round((lvMul() - 1) * 100)} % Stärke · Heute noch ${fightsLeft}/${BT.dayFightCap} Kämpfe · bis zu ${Math.max(0, BT.dayCap - dayCoins())} ${COIN} aus Kämpfen.`;
+  $("#bl-go").disabled = !ok; $("#bl-go").textContent = tut ? "TUTORIAL STARTEN" : "KÄMPFEN";
+  $("#bl-info").textContent = !ok ? "Du brauchst mindestens 3 verschiedene Karten. Öffne erst ein paar Packs!" : tut ? "Dein erster Kampf ist ein Tutorial – du kannst nicht verlieren." : `Level-Bonus: +${Math.round((lvMul() - 1) * 100)} % Stärke · Heute noch bis zu ${Math.max(0, BT.dayCap - dayCoins())} ${COIN} aus Kämpfen.`;
 }
 function openArena() {
   $("#bt").classList.remove("on");
   if (CARDS.length < 3) return toast("Es gibt noch zu wenige Karten.");
-  $("#bv").hidden = false; $("#bv-snd").textContent = muted ? "🔇" : "🔊"; $("#bv").classList.remove("bossbg");
-  newOpp(); renderLobby(); bShow("lobby");
+  $("#bv").hidden = false; $("#bv-snd").textContent = muted ? "🔇" : "🔊"; $("#bv").classList.remove("bossbg"); B.pvp = false;
+  newOpp(!state.btut); renderLobby(); bShow("lobby");
 }
 $("#bv-x").onclick = () => { $("#bv").hidden = true; renderMarket(); tick(); };
 
@@ -1653,10 +1683,11 @@ $("#pk-ok").onclick = () => { state.team = [...pkSel]; save(); renderLobby(); bS
 $("#bl-auto").onclick = () => { state.team = autoTeam(); save(); renderLobby(); snd("tap"); };
 
 /* Kampf */
-function clash(a, b) {
-  const tm = tmod(a.type, b.type), to = tmod(b.type, a.type), cm = Math.random() < .12, co = Math.random() < .12;
-  const em = Math.round(a.pow * tm * (.9 + Math.random() * .2) * (cm ? 1.6 : 1)), eo = Math.round(b.pow * to * (.9 + Math.random() * .2) * (co ? 1.6 : 1));
-  return {em, eo, tm, to, cm, co, win:em >= eo};
+function clash(a, b, o) {
+  const tm = tmod(a.type, b.type), to = tmod(b.type, a.type);
+  const cm = o ? o.cm : Math.random() < .12, co = o ? o.co : Math.random() < .12, vm = o ? o.vm : Math.random(), vo = o ? o.vo : Math.random();
+  const em = Math.round(a.pow * tm * (.9 + vm * .2) * (cm ? 1.6 : 1)), eo = Math.round(b.pow * to * (.9 + vo * .2) * (co ? 1.6 : 1));
+  return {em, eo, tm, to, cm, co, win:em > eo || (em === eo && (o ? o.tie : true))};
 }
 const tagHTML = (m, c) => '<div class="tags">' + (m > 1 ? '<span class="tg up">EFFEKTIV ×1.3</span>' : m < 1 ? '<span class="tg dn">SCHWACH ×0.8</span>' : "") + (c ? '<span class="tg crit">KRITISCH ×1.6</span>' : "") + "</div>";
 function sparks(x, y, col, n) {
@@ -1684,43 +1715,51 @@ function impact(r) {
   $("#sl-p").insertAdjacentHTML("beforeend", `<div class="dmg ${r.win ? "w" : "l"}">${r.em}</div>`);
   $("#sl-o").insertAdjacentHTML("beforeend", `<div class="dmg ${r.win ? "l" : "w"}">${r.eo}</div>`);
 }
-async function startBattle() {
-  if (dayFights() >= BT.dayFightCap) {
-    toast(`Tageslimit erreicht: maximal ${BT.dayFightCap} Kämpfe gegen den Bot.`);
-    renderLobby();
-    bShow("lobby");
-    return false;
-  }
-  state.bfights++;
-  save();
-  const team = fixTeam();
-  B.team = team.map(id => { const c = CARDS.find(c => c.id === id); return {c, type:btype(c), pow:ppow(c)}; });
-  B.order = [0, 1, 2].sort(() => Math.random() - .5); B.used = []; B.round = 0; B.me = 0; B.op = 0; B.busy = true; B.done = false;
-  bShow("arena"); $("#bv").classList.toggle("bossbg", B.boss);
-  $("#sc-me").textContent = "0"; $("#sc-op").textContent = "0"; $("#ar-title").textContent = (B.boss ? "👑 BOSS · " : "") + "Stufe " + B.stage;
+let coachRes = null;
+function coach(text, btn = true) {
+  return new Promise(res => { $("#co-t").innerHTML = text; $("#co-ok").hidden = !btn; $("#coach").hidden = false; coachRes = res; if (!btn) res(); });
+}
+const coachHide = () => { $("#coach").hidden = true; };
+$("#co-ok").onclick = () => { coachHide(); const r = coachRes; coachRes = null; if (r) r(); };
+function tutHint() {
+  const o = B.opp[B.order[B.round]], hc = [...$("#ar-hand").children];
+  if (B.round > 0) { hc.forEach(h => h.classList.remove("rec", "dim")); return coach("Jetzt du! Der Gegner zeigt seinen Typ – wähle <b>klug</b>. Diesmal darfst du frei entscheiden.", false); }
+  const best = B.team.map((m, i) => ({i, v:m.pow * tmod(m.type, o.type)})).sort((a, b) => b.v - a.v)[0], adv = tmod(B.team[best.i].type, o.type) > 1;
+  B.rec = best.i; hc.forEach((h, i) => { h.classList.toggle("rec", i === best.i); h.classList.toggle("dim", i !== best.i); });
+  coach(adv ? `Der Gegner spielt ${o.type.e}. ${B.team[best.i].type.e} schlägt ${o.type.e}! <b>Tippe die leuchtende Karte.</b>` : "Tippe deine <b>stärkste Karte</b> – sie leuchtet.", false);
+}
+async function arenaUI(title, small, big, boss, fast) {
+  bShow("arena"); $("#bv").classList.toggle("bossbg", !!boss);
+  $("#sc-me").textContent = "0"; $("#sc-op").textContent = "0"; $("#ar-title").textContent = title; $("#ar-claim").hidden = true; coachHide();
   $("#ar-opp").innerHTML = B.opp.map(o => bm(o.c, o.pow, o.type, o.boss ? "bossc" : "")).join("");
   $("#ar-hand").innerHTML = B.team.map((m, i) => `<div class="hc" data-i="${i}">${bm(m.c, m.pow, m.type)}</div>`).join("");
   $("#sl-o").className = "aslot"; $("#sl-p").className = "aslot"; $("#sl-o").innerHTML = ""; $("#sl-p").innerHTML = ""; $("#ar-hint").textContent = "";
-  const it = $("#ar-intro"); it.innerHTML = `<small>${B.boss ? "BOSS-KAMPF" : "KAMPF"}</small><b>Stufe ${B.stage}</b>`; it.className = "intro"; void it.offsetWidth; it.className = "intro go" + (B.boss ? " boss" : "");
-  snd(B.boss ? "boss" : "start"); await bsleep(1500); it.className = "intro";
-  showNextOpp(); B.busy = false;
+  if (fast) return;
+  const it = $("#ar-intro"); it.innerHTML = `<small>${small}</small><b>${big}</b>`; it.className = "intro"; void it.offsetWidth; it.className = "intro go" + (boss ? " boss" : "");
+  snd(boss ? "boss" : "start"); await bsleep(1500); it.className = "intro";
+}
+async function startBattle() {
+  const team = fixTeam();
+  B.team = team.map(id => { const c = CARDS.find(c => c.id === id); return {c, type:btype(c), pow:ppow(c)}; });
+  B.order = [0, 1, 2].sort(() => Math.random() - .5); B.used = []; B.round = 0; B.me = 0; B.op = 0; B.busy = true; B.done = false; B.pvp = false;
+  await arenaUI(B.tut ? "📘 Tutorial" : (B.boss ? "👑 BOSS · " : "") + "Stufe " + B.stage, B.tut ? "TUTORIAL" : B.boss ? "BOSS-KAMPF" : "KAMPF", B.tut ? "Los geht's!" : "Stufe " + B.stage, B.boss);
+  if (B.tut) {
+    await coach("<b>Willkommen in der Arena!</b><br>Ein Kampf hat bis zu 3 Runden. Wer <b>2 Runden</b> gewinnt, siegt.");
+    await coach("Jede Karte hat einen <b>Typ</b> (oben links) und eine <b>Stärke</b> (unten rechts).<br>🔥 schlägt 🌿 · 🌿 schlägt 💧 · 💧 schlägt 🔥");
+  }
+  showNextOpp(); if (B.tut) tutHint(); B.busy = false;
 }
 function showNextOpp() {
   const o = B.opp[B.order[B.round]], so = $("#sl-o");
   so.className = "aslot in-o"; so.innerHTML = `<div class="bback"><i>${o.type.e}</i></div>`;
   $("#ar-hint").textContent = `Gegner spielt ${o.type.e} – wähle deine Karte!`;
 }
-$("#ar-hand").onclick = e => { const h = e.target.closest(".hc"); if (h) playRound(+h.dataset.i); };
-async function playRound(i) {
-  if (B.busy || B.done || B.used.includes(i)) return;
-  B.busy = true; B.used.push(i);
-  const mine = B.team[i], oi = B.order[B.round], theirs = B.opp[oi], mini = $("#ar-opp").children[oi], sp = $("#sl-p"), so = $("#sl-o");
-  snd("tap"); $("#ar-hint").textContent = ""; $("#ar-hand").children[i].classList.add("gone");
-  sp.innerHTML = bigCard(mine); sp.className = "aslot in-p";
-  await bsleep(650);
+$("#ar-hand").onclick = e => { const h = e.target.closest(".hc"); if (!h) return; B.pvp ? pvpPick(+h.dataset.i) : playRound(+h.dataset.i); };
+async function clashAnim(i, mine, theirs, r, mini, placed) {
+  const sp = $("#sl-p"), so = $("#sl-o");
+  if (!placed) { snd("tap"); $("#ar-hint").textContent = ""; $("#ar-hand").children[i].classList.add("gone"); sp.innerHTML = bigCard(mine); sp.className = "aslot in-p"; await bsleep(650); }
   sp.classList.add("charge"); so.classList.add("charge"); snd("charge"); await bsleep(600);
   so.innerHTML = bigCard(theirs); so.classList.add("flip"); snd("flip"); mini.classList.add("played"); await bsleep(750);
-  const r = clash(mine, theirs);
   sp.insertAdjacentHTML("beforeend", tagHTML(r.tm, r.cm)); so.insertAdjacentHTML("beforeend", tagHTML(r.to, r.co));
   await bsleep(600);
   sp.classList.add("ram"); so.classList.add("ram"); await bsleep(260);
@@ -1730,38 +1769,48 @@ async function playRound(i) {
   mini.classList.add(r.win ? "lost" : "won");
   const sc = $(r.win ? "#sc-me" : "#sc-op"); sc.textContent = r.win ? B.me : B.op; sc.classList.remove("pop"); void sc.offsetWidth; sc.classList.add("pop");
   await bsleep(1100);
+}
+async function playRound(i) {
+  if (B.busy || B.done || B.used.includes(i)) return;
+  if (B.tut && B.round === 0 && i !== B.rec) return;
+  B.busy = true; B.used.push(i); coachHide(); [...$("#ar-hand").children].forEach(h => h.classList.remove("rec", "dim"));
+  const mine = B.team[i], oi = B.order[B.round], theirs = B.opp[oi];
+  const r = clash(mine, theirs, B.tut ? {vm:Math.random(), vo:Math.random(), cm:false, co:false, tie:true} : null);
+  await clashAnim(i, mine, theirs, r, $("#ar-opp").children[oi], false);
   B.round++;
   if (B.me === 2 || B.op === 2 || B.round === 3) return finishBattle();
-  sp.className = "aslot"; sp.innerHTML = ""; showNextOpp(); B.busy = false;
+  if (B.tut && B.round === 1) await coach("Super! <b>Typ-Vorteil</b> gibt ×1.3 Stärke, Nachteil ×0.8. Im echten Kampf gibt es auch <b>Kritische Treffer</b> (×1.6).");
+  $("#sl-p").className = "aslot"; $("#sl-p").innerHTML = ""; showNextOpp(); if (B.tut) tutHint(); B.busy = false;
 }
-$("#ar-quit").onclick = () => {
-  if (B.busy || B.done) return toast("Warte kurz …");
-  if (!confirm("Kampf aufgeben? Das zählt als Niederlage.")) return;
+$("#ar-quit").onclick = async () => {
+  if (B.busy || B.done || (B.pvp && pv.anim)) return toast("Warte kurz …");
+  if (!confirm(B.pvp ? "Duell aufgeben? Das zählt als Niederlage." : "Kampf aufgeben? Das zählt als Niederlage.")) return;
+  if (B.pvp) { await sb.rpc("duel_end", {d:DU.id, act:"forfeit"}); B.me = 0; B.op = 2; return duelFinish(); }
   B.me = 0; B.op = 2; finishBattle();
 };
 
 /* Belohnungen */
 function rollChest(boss) {
   const r = Math.random();
-  if (boss) return r < .5 ? {coins:20} : r < .9 ? {coins:40} : {packs:2};
-  return r < .7 ? {coins:1 + Math.floor(Math.random() * 6)} : r < .9 ? {coins:10} : r < .95 ? {coins:15} : {packs:1};
+  if (boss) return r < .4 ? {coins:40} : r < .8 ? {coins:80} : {packs:2};
+  return r < .62 ? {coins:6 + Math.floor(Math.random() * 5)} : r < .88 ? {coins:15} : r < .97 ? {coins:40} : {packs:1};
 }
 function finishBattle() {
   if (B.done) return; B.done = true; bInit();
-  const win = B.me > B.op, s = B.stage, boss = B.boss, li0 = lvlInfo(state.xp), streak = win ? state.bstreak + 1 : 0;
-  let xp = win ? Math.round((15 + 2 * s) * (1 + 0.1 * Math.min(streak - 1, 5)) * (boss ? 2 : 1)) : 6 + Math.floor(s / 2);
-  const want = win ? 4 + Math.min(s, 12) + Math.min(streak - 1, 5) + (boss ? 20 : 0) : 0, coins = giveCoins(want);
-  xp += want - coins;
-  state.xp += xp; state.bstreak = streak;
-  if (win) { state.bwins++; state.bstage = s + 1; state.bloss = 0; } else state.bloss++;
+  const win = B.me > B.op, s = B.stage, boss = B.boss, tut = B.tut, li0 = lvlInfo(state.xp), streak = tut ? state.bstreak : win ? state.bstreak + 1 : 0;
+  let xp = tut ? 50 : win ? Math.round((15 + 2 * s) * (1 + 0.1 * Math.min(streak - 1, 5)) * (boss ? 2 : 1)) : 6 + Math.floor(s / 2);
+  const want = tut ? 10 : win ? 4 + Math.min(s, 12) + Math.min(streak - 1, 5) + (boss ? 20 : 0) : 0, coins = giveCoins(want);
+  xp += want - coins; state.xp += xp; state.bstreak = streak;
+  if (tut) { if (win) state.btut = true; }
+  else if (win) { state.bwins++; state.bstage = s + 1; state.bloss = 0; } else state.bloss++;
   const li1 = lvlInfo(state.xp); state.bonus += li1.L - li0.L;
   let loot = null;
   if (win) {
-    loot = rollChest(boss);
+    loot = tut ? {coins:15} : rollChest(boss);
     if (loot.packs) state.bonus += loot.packs;
     else { const g = giveCoins(loot.coins); loot.xp = loot.coins - g; loot.coins = g; state.xp += loot.xp; }
   }
-  B.out = {win, xp, coins, li0, li1, streak, loot};
+  B.out = {win, xp, coins, li0, li1, streak, loot, tut};
   save(); renderMarket(); tick(); showResult();
 }
 function countUp(el, to, pre = "") {
@@ -1782,20 +1831,19 @@ async function animXp(o) {
   set(b.rest / b.need, true); await bsleep(1000);
 }
 async function showResult() {
-  const o = B.out, perfect = o.win && B.me === 2 && B.op === 0;
-  bShow("res");
-  const t = $("#rs-title"); t.textContent = o.win ? (B.boss ? "BOSS BESIEGT!" : perfect ? "PERFEKT!" : "SIEG!") : "NIEDERLAGE";
+  const o = B.out, perfect = o.win && B.me === 2 && B.op === 0, lb = document.querySelectorAll("#bs-res .rbox small"), opn = names[pv.oppId] || "deinen Freund";
+  bShow("res"); coachHide();
+  const t = $("#rs-title"); t.textContent = o.win ? (o.tut ? "TUTORIAL GESCHAFFT!" : o.duel ? "SIEG!" : B.boss ? "BOSS BESIEGT!" : perfect ? "PERFEKT!" : "SIEG!") : "NIEDERLAGE";
   t.className = "rtitle"; void t.offsetWidth; t.className = "rtitle " + (o.win ? "win" : "lose");
-  $("#rs-sub").textContent = o.win ? `${B.me}:${B.op} gewonnen` : (B.op - B.me === 1 && B.round === 3 ? "So knapp! Nur eine Runde fehlte." : "Dein Team braucht mehr Power. Versuch es nochmal!");
+  $("#rs-sub").textContent = o.duel ? (pv.reason || `${B.me}:${B.op} gegen ${opn}`) : o.win ? `${B.me}:${B.op} gewonnen` : (B.op - B.me === 1 && B.round === 3 ? "So knapp! Nur eine Runde fehlte." : "Dein Team braucht mehr Power. Versuch es nochmal!");
+  $("#rs-tip").textContent = o.tut ? "Siege geben XP, Coins und eine Beutetruhe. Mit jedem Kampf-Level werden deine Karten stärker. Das ? in der Arena erklärt alles nochmal." : o.duel && !o.xp ? "Tageslimit für Duell-XP erreicht – morgen gibt es wieder XP." : "";
+  lb[0].textContent = o.duel ? "XP" : "Coins"; lb[1].textContent = o.duel ? "Duell-Siege" : "nächste Stufe"; lb[2].textContent = o.duel ? "Gegner" : "Serie";
   $("#rs-lvup").textContent = ""; $("#rs-loot").textContent = ""; $("#rs-loot").className = "loot"; $("#rs-chest").hidden = true; $("#rs-coins").textContent = "+0";
-  $("#rs-stage").textContent = state.bstage; $("#rs-streak").textContent = o.streak ? "🔥 " + o.streak : "–";
-  const limitReached = dayFights() >= BT.dayFightCap;
-  $("#rs-again").textContent = limitReached ? "Tageslimit erreicht" : (o.win ? "Nächste Stufe!" : "Nochmal kämpfen");
-  $("#rs-again").disabled = limitReached;
-  $("#rs-again").hidden = true; $("#rs-back").hidden = true;
+  $("#rs-stage").textContent = o.duel ? (state.dwins || 0) : state.bstage; $("#rs-streak").textContent = o.duel ? opn.slice(0, 9) : o.streak ? "🔥 " + o.streak : "–";
+  $("#rs-again").textContent = o.duel ? "Revanche" : o.win ? "Nächste Stufe!" : "Nochmal kämpfen"; $("#rs-again").hidden = true; $("#rs-back").hidden = true;
   if (o.win) { confetti(70); snd("win"); flash(); } else snd("lose");
   await bsleep(900); await animXp(o);
-  countUp($("#rs-coins"), o.coins, "+"); await bsleep(900);
+  countUp($("#rs-coins"), o.duel ? o.xp : o.coins, "+"); await bsleep(900);
   if (o.loot) { const ch = $("#rs-chest"); ch.hidden = false; ch.className = "chest pulse"; B.chestOpen = false; }
   $("#rs-again").hidden = false; $("#rs-back").hidden = false;
 }
@@ -1808,8 +1856,11 @@ $("#rs-chest").onclick = async () => {
   lt.className = "loot"; void lt.offsetWidth; lt.className = "loot pop"; renderMarket(); tick();
 };
 $("#bl-go").onclick = () => startBattle();
-$("#rs-again").onclick = () => { newOpp(); if (bOwned().length < 3) { renderLobby(); return bShow("lobby"); } startBattle(); };
-$("#rs-back").onclick = () => { newOpp(); renderLobby(); bShow("lobby"); };
+$("#rs-again").onclick = () => {
+  if (B.pvp) return duelInvite(pv.oppId);
+  newOpp(!state.btut); if (bOwned().length < 3) { renderLobby(); return bShow("lobby"); } startBattle();
+};
+$("#rs-back").onclick = () => { B.pvp = false; newOpp(!state.btut); renderLobby(); bShow("lobby"); };
 
 /* ===== Profile der Freunde ===== */
 async function pushStats() {
@@ -1835,6 +1886,231 @@ $("#pv-x").onclick = () => $("#pv").classList.remove("on");
 $("#pv").onclick = e => { if (e.target === $("#pv")) $("#pv").classList.remove("on"); };
 $("#pv-chat").onclick = () => { $("#pv").classList.remove("on"); if (pvUid) openChat(pvUid); };
 $("#pv-trade").onclick = () => { $("#pv").classList.remove("on"); if (pvUid) openTrade(pvUid); };
+/* ===== Hilfe (?) ===== */
+function openHelp() { $("#hp").classList.add("on"); }
+$("#bv-help").onclick = openHelp;
+$("#hp-x").onclick = () => $("#hp").classList.remove("on");
+$("#hp").onclick = e => { if (e.target === $("#hp")) $("#hp").classList.remove("on"); };
+$("#hp-tut").onclick = () => {
+  bInit(); state.btut = false; save(); $("#hp").classList.remove("on"); toast("Das Tutorial startet beim nächsten Kampf.");
+  if (!$("#bv").hidden && $("#bs-lobby").classList.contains("on")) { newOpp(true); renderLobby(); }
+};
+
+/* ===== Online-Duelle gegen Freunde (Supabase Realtime + Abfrage als Reserve) ===== */
+BT.duelXpDay = 240;
+let DU = null, duels = [], dch = null, pv = {}, duelTimer = null;
+const seenInv = new Set(), PICK_MS = () => 25000 * bSpeed, CLAIM_MS = () => 45000 * bSpeed;
+const duelStale = d => Date.now() - new Date(d.created_at) > (d.status === "invited" ? 10 : 45) * 60000;
+const fetchDuel = async id => (await sb.from("duels").select("*").eq("id", id).maybeSingle()).data;
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rolls = (seed, round) => { const R = rng(seed + round * 7919); return {v1:R(), v2:R(), c1:R() < .12, c2:R() < .12}; };
+const myTeamJSON = () => fixTeam().map(id => ({id, pow:ppow(CARDS.find(c => c.id === id))}));
+function duelXp(win) {
+  bInit(); if (state.dday !== dayKey()) { state.dday = dayKey(); state.dxpToday = 0; }
+  const g = Math.min(win ? 30 : 12, Math.max(0, BT.duelXpDay - (state.dxpToday || 0))); state.dxpToday = (state.dxpToday || 0) + g; return g;
+}
+function duelStart() {
+  if (!sb || !user) return;
+  duelSync();
+  if (sb.channel && !dch) {
+    try {
+      dch = sb.channel("duel-" + user.id)
+        .on("postgres_changes", {event:"*", schema:"public", table:"duels"}, () => duelSync())
+        .on("postgres_changes", {event:"INSERT", schema:"public", table:"duel_picks"}, () => pvpPoll())
+        .subscribe();
+    } catch(e){}
+  }
+  clearInterval(duelTimer); duelTimer = setInterval(() => { if (user && !document.hidden) duelSync(); }, 8000);
+}
+function duelStop() {
+  clearInterval(duelTimer); clearInterval(pv.timer);
+  try { if (dch && sb.removeChannel) sb.removeChannel(dch); } catch(e){}
+  dch = null; duels = []; DU = null; pv = {}; $("#bt-badge").hidden = true;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && user) { duelSync(); pvpPoll(); } });
+
+async function duelSync() {
+  if (!sb || !user) return;
+  const r = await sb.from("duels").select("*").in("status", ["invited", "active"]).order("created_at", {ascending:false}).limit(10);
+  if (r.error) return;
+  duels = r.data.filter(d => !duelStale(d));
+  await nameOf([...new Set(duels.flatMap(d => [d.p1, d.p2]))]);
+  const inc = duels.filter(d => d.status === "invited" && d.p2 === user.id);
+  $("#bt-badge").hidden = !inc.length; $("#bt-badge").textContent = inc.length;
+  inc.forEach(d => {
+    if (seenInv.has(d.id)) return; seenInv.add(d.id);
+    toast(`⚔ ${names[d.p1] || "Ein Freund"} fordert dich heraus!`);
+    if (!$("#bs-arena").classList.contains("on") && !$("#bs-wait").classList.contains("on")) openDl(false);
+  });
+  if (pv.waiting) waitPoll();
+  if ($("#dl").classList.contains("on")) renderDl();
+}
+function renderDl() {
+  if (!user) { $("#dl-inv").innerHTML = '<p class="note">Bitte melde dich an.</p>'; $("#dl-list").innerHTML = ""; return; }
+  const inc = duels.filter(d => d.status === "invited" && d.p2 === user.id), act = duels.filter(d => d.status === "active");
+  $("#dl-inv").innerHTML = inc.map(d => `<div class="trow"><div>${who(d.p1)} fordert dich heraus!</div><div class="rowb"><button class="btn" data-da="${d.id}">⚔ Annehmen</button><button class="btn ghost" data-dd="${d.id}">Ablehnen</button></div></div>`).join("")
+    + act.map(d => `<div class="trow"><div>Duell läuft: ${who(d.p1 === user.id ? d.p2 : d.p1)}</div><div class="rowb"><button class="btn" data-dr="${d.id}">Fortsetzen</button></div></div>`).join("");
+  const acc = fr.filter(f => f.status === "accepted");
+  $("#dl-list").innerHTML = acc.length ? acc.map(f => { const o = other(f); return `<div class="frow"><span class="fmain">${who(o)}</span><button class="btn" data-dc="${o}">⚔</button></div>`; }).join("") : '<p class="note">Noch keine Freunde. Füge im Tab „Freunde" welche hinzu.</p>';
+}
+async function openDl(sync = true) {
+  $("#bt").classList.remove("on"); $("#dl").classList.add("on");
+  if (!fr.length) await loadFriends();
+  if (sync) await duelSync();
+  renderDl();
+}
+$("#dl-x").onclick = () => $("#dl").classList.remove("on");
+$("#dl").onclick = async e => {
+  if (e.target === $("#dl")) return $("#dl").classList.remove("on");
+  const b = e.target.closest("[data-da],[data-dd],[data-dr],[data-dc]"); if (!b) return;
+  if (b.dataset.da) return duelAccept(+b.dataset.da);
+  if (b.dataset.dd) { await sb.rpc("duel_end", {d:+b.dataset.dd, act:"decline"}); return duelSync(); }
+  if (b.dataset.dr) { const d = duels.find(x => x.id === +b.dataset.dr); if (d) { DU = d; $("#dl").classList.remove("on"); pvpEnter(true); } return; }
+  duelInvite(b.dataset.dc);
+};
+
+async function duelInvite(uid) {
+  if (!user) return toast("Bitte melde dich an.");
+  if (bOwned().length < 3) return toast("Du brauchst mindestens 3 verschiedene Karten.");
+  const r = await sb.from("duels").insert({p2:uid, team1:myTeamJSON()}).select().maybeSingle();
+  if (r.error || !r.data) return toast("Hat nicht geklappt: " + (r.error ? (r.error.code === "42501" ? "Ihr müsst befreundet sein." : r.error.message) : "Fehler"));
+  await nameOf([uid]);
+  DU = r.data; B.pvp = true; B.done = false; clearInterval(pv.timer);
+  pv = {waiting:true, oppId:uid}; pv.timer = setInterval(waitPoll, 2500 * bSpeed);
+  $("#dl").classList.remove("on"); $("#bv").hidden = false; $("#bv").classList.remove("bossbg");
+  $("#wt-title").textContent = `Warte auf ${names[uid] || "deinen Freund"} …`; bShow("wait");
+}
+async function waitPoll() {
+  if (!pv.waiting || !DU) return;
+  const d = await fetchDuel(DU.id); if (!d || !pv.waiting) return;
+  if (d.status === "active") { pv.waiting = false; clearInterval(pv.timer); DU = d; pvpEnter(); }
+  else if (d.status !== "invited" || duelStale(d)) {
+    pv.waiting = false; clearInterval(pv.timer); toast(d.status === "declined" ? "Einladung abgelehnt." : "Einladung abgelaufen.");
+    DU = null; B.pvp = false; newOpp(!state.btut); renderLobby(); bShow("lobby");
+  }
+}
+$("#wt-x").onclick = async () => {
+  pv.waiting = false; clearInterval(pv.timer);
+  if (DU) await sb.rpc("duel_end", {d:DU.id, act:"cancel"});
+  DU = null; B.pvp = false; newOpp(!state.btut); renderLobby(); bShow("lobby");
+};
+async function duelAccept(id) {
+  if (bOwned().length < 3) return toast("Du brauchst mindestens 3 verschiedene Karten.");
+  const r = await sb.rpc("duel_accept", {d:id, t:myTeamJSON()});
+  if (r.error || r.data !== "ok") { toast("Das Duell ist nicht mehr verfügbar."); return duelSync(); }
+  const d = await fetchDuel(id); if (!d) return;
+  DU = d; $("#dl").classList.remove("on"); pvpEnter();
+}
+
+/* Duell-Kampf */
+async function pvpEnter(resume) {
+  if (!DU || !DU.team1 || !DU.team2) return toast("Das Duell ist noch nicht bereit.");
+  const me = DU.p1 === user.id ? "p1" : "p2", oppId = me === "p1" ? DU.p2 : DU.p1;
+  await nameOf([oppId]);
+  const mk = (arr, mine) => arr.map(t => {
+    const c = CARDS.find(c => c.id === t.id) || {id:t.id, name:"Unbekannt", cls:"r2", chance:1, img:""}, base = bpow(c);
+    return {c, type:btype(c), pow:mine ? t.pow : Math.min(Math.max(t.pow, base), Math.round(base * 1.5))};
+  });
+  B.team = mk(me === "p1" ? DU.team1 : DU.team2, true); B.opp = mk(me === "p1" ? DU.team2 : DU.team1, false);
+  B.pvp = true; B.tut = false; B.boss = false; B.stage = 0; B.round = 0; B.me = 0; B.op = 0; B.used = []; B.done = false; B.busy = true;
+  clearInterval(pv.timer); pv = {me, oppId, round:0, anim:false, mySlot:null, deadline:Date.now() + PICK_MS(), since:0, n:0};
+  $("#bv").hidden = false; $("#bv-snd").textContent = muted ? "🔇" : "🔊";
+  await arenaUI("⚔ " + (names[oppId] || "Duell"), "DUELL", "gegen " + (names[oppId] || "Freund"), false, resume);
+  pv.timer = setInterval(pvpTick, 1000 * bSpeed);
+  if (resume) await pvpRestore(); else pvpNextRound();
+}
+function pvpHint() {
+  const left = Math.max(0, Math.ceil((pv.deadline - Date.now()) / (1000 * bSpeed))), n = names[pv.oppId] || "Gegner";
+  $("#ar-hint").textContent = pv.mySlot == null ? `Wähle deine Karte – ${n} wählt gleichzeitig! (${left}s)` : `Warte auf ${n} …`;
+}
+function pvpNextRound() {
+  const so = $("#sl-o"), sp = $("#sl-p");
+  sp.className = "aslot"; sp.innerHTML = ""; so.className = "aslot in-o"; so.innerHTML = '<div class="bback"><i>?</i></div>';
+  pv.mySlot = null; pv.since = 0; pv.deadline = Date.now() + PICK_MS(); $("#ar-claim").hidden = true; B.busy = false; pvpHint();
+}
+function pvpTick() {
+  if (!B.pvp || B.done) return clearInterval(pv.timer);
+  pv.n++;
+  if (!pv.anim) {
+    if (pv.mySlot == null && !B.busy) {
+      pvpHint();
+      if (Date.now() > pv.deadline) { const l = [0, 1, 2].filter(i => !B.used.includes(i)); if (l.length) pvpPick(l[Math.floor(Math.random() * l.length)]); }
+    } else if (pv.mySlot != null && pv.since && Date.now() - pv.since > CLAIM_MS()) $("#ar-claim").hidden = false;
+  }
+  if (pv.n % 2 === 0) pvpPoll();
+}
+async function pvpPick(i) {
+  if (B.busy || B.done || pv.anim || B.used.includes(i)) return;
+  B.busy = true; B.used.push(i); pv.mySlot = i; pv.since = Date.now();
+  snd("tap"); $("#ar-hand").children[i].classList.add("gone");
+  const sp = $("#sl-p"); sp.innerHTML = bigCard(B.team[i]); sp.className = "aslot in-p"; pvpHint();
+  const r = await sb.from("duel_picks").insert({duel_id:DU.id, round:pv.round, slot:i});
+  if (r.error && r.error.code !== "23505") {
+    toast("Senden fehlgeschlagen: " + r.error.message); B.used.pop(); pv.mySlot = null; pv.since = 0;
+    $("#ar-hand").children[i].classList.remove("gone"); sp.innerHTML = ""; sp.className = "aslot"; B.busy = false; return;
+  }
+  pvpPoll();
+}
+async function pvpPoll() {
+  if (!DU || !B.pvp || B.done || pv.anim || pv.polling || pv.waiting) return;
+  pv.polling = true;
+  try {
+    const [pr, dr] = await Promise.all([sb.from("duel_picks").select("*").eq("duel_id", DU.id), fetchDuel(DU.id)]);
+    if (B.done || !B.pvp) return;
+    if (dr && dr.status === "forfeit" && !pv.anim) {
+      const iWon = dr.winner === user.id; B.me = iWon ? 2 : 0; B.op = iWon ? 0 : 2;
+      pv.reason = iWon ? "Dein Gegner hat aufgegeben." : "Das Duell wurde beendet."; return duelFinish();
+    }
+    const ps = pr.data || [], my = ps.find(p => p.round === pv.round && p.user_id === user.id), op = ps.find(p => p.round === pv.round && p.user_id !== user.id);
+    if (my && op) await pvpResolve(my.slot, op.slot);
+  } finally { pv.polling = false; }
+}
+function pvpRolls(round) {
+  const R = rolls(DU.seed, round), p1 = pv.me === "p1";
+  return {vm:p1 ? R.v1 : R.v2, vo:p1 ? R.v2 : R.v1, cm:p1 ? R.c1 : R.c2, co:p1 ? R.c2 : R.c1, tie:p1};
+}
+async function pvpResolve(mySlot, opSlot) {
+  pv.anim = true; $("#ar-claim").hidden = true;
+  const mine = B.team[mySlot], theirs = B.opp[opSlot], r = clash(mine, theirs, pvpRolls(pv.round)), placed = pv.mySlot === mySlot;
+  if (!B.used.includes(mySlot)) B.used.push(mySlot);
+  await clashAnim(mySlot, mine, theirs, r, $("#ar-opp").children[opSlot], placed);
+  pv.round++; pv.anim = false;
+  if (B.me === 2 || B.op === 2 || pv.round === 3) return duelFinish();
+  pvpNextRound();
+}
+async function pvpRestore() {
+  const ps = (await sb.from("duel_picks").select("*").eq("duel_id", DU.id)).data || [];
+  for (let k = 0; k < 3; k++) {
+    const my = ps.find(p => p.round === k && p.user_id === user.id), op = ps.find(p => p.round === k && p.user_id !== user.id);
+    if (my && op) {
+      const res = clash(B.team[my.slot], B.opp[op.slot], pvpRolls(k));
+      B.used.push(my.slot); $("#ar-hand").children[my.slot].classList.add("gone");
+      $("#ar-opp").children[op.slot].classList.add("played", res.win ? "lost" : "won");
+      if (res.win) B.me++; else B.op++; pv.round = k + 1;
+    } else if (my && k === pv.round) { B.used.push(my.slot); pv.mySlot = my.slot; pv.since = Date.now(); $("#ar-hand").children[my.slot].classList.add("gone"); }
+  }
+  $("#sc-me").textContent = B.me; $("#sc-op").textContent = B.op;
+  if (B.me === 2 || B.op === 2 || pv.round === 3) return duelFinish();
+  if (pv.mySlot == null) return pvpNextRound();
+  const sp = $("#sl-p"), so = $("#sl-o"); sp.innerHTML = bigCard(B.team[pv.mySlot]); sp.className = "aslot";
+  so.className = "aslot"; so.innerHTML = '<div class="bback"><i>?</i></div>'; B.busy = true; pv.deadline = Date.now() + PICK_MS(); pvpHint();
+}
+function duelFinish() {
+  if (B.done) return; B.done = true; clearInterval(pv.timer); coachHide(); bInit();
+  const win = B.me > B.op, li0 = lvlInfo(state.xp), xp = duelXp(win);
+  state.xp += xp; if (win) state.dwins = (state.dwins || 0) + 1;
+  const li1 = lvlInfo(state.xp); state.bonus += li1.L - li0.L;
+  B.out = {win, xp, coins:0, li0, li1, streak:0, loot:null, duel:true};
+  const id = DU && DU.id, w = win ? user.id : pv.oppId;
+  if (id) sb.rpc("duel_end", {d:id, act:"done", w}).then(() => {});
+  DU = null; save(); renderMarket(); tick(); showResult();
+}
+$("#ar-claim").onclick = async () => {
+  if (!DU) return;
+  const r = await sb.rpc("duel_end", {d:DU.id, act:"timeout"});
+  if (r.data !== "ok") toast("Noch nicht möglich – dein Gegner hat noch etwas Zeit.");
+  pvpPoll();
+};
 renderMarket();
 checkRewards(); renderLib(); tick(); save();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
