@@ -1540,7 +1540,7 @@ $("#sa-go").onclick = () => {
 };
 
 /* ===== ARENA: Kampf gegen den Computer ===== */
-const BT = {dayCap:150};   /* maximal so viele Coins pro Tag aus Kämpfen (Rest wird zu XP) */
+const BT = {dayCap:150, dayFightCap:40};   /* maximal Coins und Kämpfe pro Tag */
 const TYPES = [{k:"fire", e:"🔥", beats:"grass"}, {k:"water", e:"💧", beats:"fire"}, {k:"grass", e:"🌿", beats:"water"}];
 const btype = c => TYPES[c.id % 3];
 const BASEP = {r1:40, r2:58, r3:80, r4:108};
@@ -1550,11 +1550,16 @@ const lvlNeed = L => 60 + 20 * L * L;   /* XP bis zum nächsten Level */
 const lvMul = () => Math.min(1.5, 1 + 0.015 * (lvlInfo(state.xp).L - 1));   /* +1,5 % Stärke pro Kampf-Level */
 const ppow = c => Math.round(bpow(c) * lvMul());
 function lvlInfo(xp) { let L = 1, r = xp || 0; while (r >= lvlNeed(L)) { r -= lvlNeed(L); L++; } return {L, rest:r, need:lvlNeed(L)}; }
-function bInit() { state.xp ??= 0; state.bstage ??= 1; state.bstreak ??= 0; state.bloss ??= 0; state.team ??= []; state.bwins ??= 0; state.bday ??= ""; state.bcoins ??= 0; }
+function bInit() { state.xp ??= 0; state.bstage ??= 1; state.bstreak ??= 0; state.bloss ??= 0; state.team ??= []; state.bwins ??= 0; state.bday ??= ""; state.bcoins ??= 0; state.bfights ??= 0; }
 let bSpeed = 1;
 const bsleep = ms => new Promise(r => setTimeout(r, ms * bSpeed));
 const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
-function dayCoins() { bInit(); if (state.bday !== dayKey()) { state.bday = dayKey(); state.bcoins = 0; } return state.bcoins; }
+function resetDayBattleState() {
+  bInit();
+  if (state.bday !== dayKey()) { state.bday = dayKey(); state.bcoins = 0; state.bfights = 0; }
+}
+function dayCoins() { resetDayBattleState(); return state.bcoins; }
+function dayFights() { resetDayBattleState(); return state.bfights; }
 function giveCoins(n) { const g = Math.min(n, Math.max(0, BT.dayCap - dayCoins())); state.bcoins += g; state.coins += g; return g; }
 const B = {opp:[], team:[], order:[], used:[], me:0, op:0, round:0, busy:false, done:false};
 
@@ -1616,8 +1621,11 @@ function renderLobby() {
   $("#bl-opp").innerHTML = B.opp.map(o => bm(o.c, o.pow, o.type, o.boss ? "bossc" : "")).join("");
   $("#bl-team").innerHTML = [0, 1, 2].map(i => { const c = CARDS.find(c => c.id === team[i]); return c ? `<div data-slot="${i}">${bm(c, ppow(c), btype(c))}</div>` : `<div class="bm empty" data-slot="${i}">+</div>`; }).join("");
   const ok = bOwned().length >= 3;
-  $("#bl-go").disabled = !ok;
-  $("#bl-info").textContent = ok ? `Level-Bonus: +${Math.round((lvMul() - 1) * 100)} % Stärke · Heute noch bis zu ${Math.max(0, BT.dayCap - dayCoins())} ${COIN} aus Kämpfen.` : "Du brauchst mindestens 3 verschiedene Karten. Öffne erst ein paar Packs!";
+  const fightsLeft = Math.max(0, BT.dayFightCap - dayFights());
+  $("#bl-go").disabled = !ok || fightsLeft === 0;
+  $("#bl-info").textContent = !ok ? "Du brauchst mindestens 3 verschiedene Karten. Öffne erst ein paar Packs!" :
+    fightsLeft === 0 ? `Tageslimit erreicht: ${BT.dayFightCap} von ${BT.dayFightCap} Kämpfen gespielt.` :
+    `Level-Bonus: +${Math.round((lvMul() - 1) * 100)} % Stärke · Heute noch ${fightsLeft}/${BT.dayFightCap} Kämpfe · bis zu ${Math.max(0, BT.dayCap - dayCoins())} ${COIN} aus Kämpfen.`;
 }
 function openArena() {
   $("#bt").classList.remove("on");
@@ -1677,6 +1685,14 @@ function impact(r) {
   $("#sl-o").insertAdjacentHTML("beforeend", `<div class="dmg ${r.win ? "l" : "w"}">${r.eo}</div>`);
 }
 async function startBattle() {
+  if (dayFights() >= BT.dayFightCap) {
+    toast(`Tageslimit erreicht: maximal ${BT.dayFightCap} Kämpfe gegen den Bot.`);
+    renderLobby();
+    bShow("lobby");
+    return false;
+  }
+  state.bfights++;
+  save();
   const team = fixTeam();
   B.team = team.map(id => { const c = CARDS.find(c => c.id === id); return {c, type:btype(c), pow:ppow(c)}; });
   B.order = [0, 1, 2].sort(() => Math.random() - .5); B.used = []; B.round = 0; B.me = 0; B.op = 0; B.busy = true; B.done = false;
@@ -1773,7 +1789,10 @@ async function showResult() {
   $("#rs-sub").textContent = o.win ? `${B.me}:${B.op} gewonnen` : (B.op - B.me === 1 && B.round === 3 ? "So knapp! Nur eine Runde fehlte." : "Dein Team braucht mehr Power. Versuch es nochmal!");
   $("#rs-lvup").textContent = ""; $("#rs-loot").textContent = ""; $("#rs-loot").className = "loot"; $("#rs-chest").hidden = true; $("#rs-coins").textContent = "+0";
   $("#rs-stage").textContent = state.bstage; $("#rs-streak").textContent = o.streak ? "🔥 " + o.streak : "–";
-  $("#rs-again").textContent = o.win ? "Nächste Stufe!" : "Nochmal kämpfen"; $("#rs-again").hidden = true; $("#rs-back").hidden = true;
+  const limitReached = dayFights() >= BT.dayFightCap;
+  $("#rs-again").textContent = limitReached ? "Tageslimit erreicht" : (o.win ? "Nächste Stufe!" : "Nochmal kämpfen");
+  $("#rs-again").disabled = limitReached;
+  $("#rs-again").hidden = true; $("#rs-back").hidden = true;
   if (o.win) { confetti(70); snd("win"); flash(); } else snd("lose");
   await bsleep(900); await animXp(o);
   countUp($("#rs-coins"), o.coins, "+"); await bsleep(900);
