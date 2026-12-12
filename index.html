@@ -1727,8 +1727,8 @@ $("#ar-quit").onclick = () => {
 /* Belohnungen */
 function rollChest(boss) {
   const r = Math.random();
-  if (boss) return r < .4 ? {coins:40} : r < .8 ? {coins:80} : {packs:2};
-  return r < .62 ? {coins:6 + Math.floor(Math.random() * 5)} : r < .88 ? {coins:15} : r < .97 ? {coins:40} : {packs:1};
+  if (boss) return r < .5 ? {coins:20} : r < .9 ? {coins:40} : {packs:2};
+  return r < .7 ? {coins:1 + Math.floor(Math.random() * 6)} : r < .9 ? {coins:10} : r < .95 ? {coins:15} : {packs:1};
 }
 function finishBattle() {
   if (B.done) return; B.done = true; bInit();
